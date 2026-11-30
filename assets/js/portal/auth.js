@@ -55,7 +55,7 @@
     {role:"content_admin",label:"内容管理员",space:"admin",scope:"官网公开内容",features:"公告、线上课堂入口、开学导言、班级公开状态",issuance:"系统管理员指派",managed:true},
     {role:"teacher",label:"教师",space:"teacher",scope:"被指派的课程班",features:"上课点名、作业评分、总评提交；不能自行发布成绩",issuance:"教师邀请与资格审核"},
     {role:"mentor",label:"导师",space:"teacher",scope:"被指派的学员",features:"学员学习进度、导师陪伴记录；不开放其他学员",issuance:"系统管理员指派，教务分配学员",managed:true},
-    {role:"attendance_clerk",label:"考勤负责人",space:"attendance",scope:"仅10月班",features:"按日期登记出席、迟到、请假、缺席和考勤备注",issuance:"系统管理员专门指派；保留原学籍"},
+    {role:"attendance_clerk",label:"考勤负责人",space:"attendance",scope:"仅10月班",features:"按教材与课次点名（出席、迟到、请假、缺席），登记补课",issuance:"系统管理员专门指派；保留原学籍"},
     {role:"student",label:"学员",space:"student",scope:"本人学籍与所选课程",features:"课程学习、作业、个人成绩、个人资料",issuance:"招生审核、正式建档与注册流程"},
     {role:"applicant",label:"申请者",space:"applicant",scope:"本人申请",features:"填写申请、补件、查看进度、个人资料",issuance:"本人注册"},
   ].map(Object.freeze));

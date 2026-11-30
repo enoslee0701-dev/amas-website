@@ -4,97 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>10月班考勤 | AMAS</title>
+<title>考勤 | AMAS</title>
 <link rel="icon" href="../../assets/img/favicon.png">
-<link rel="stylesheet" href="../../assets/css/portal.css?v=202611270900">
+<link rel="stylesheet" href="../../assets/css/portal.css?v=202611301235">
 <style>
 body{background:#f5f6f3}.attendance{max-width:820px;margin:auto;padding:20px 16px 115px}.att-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.att-head h1{font-size:25px;margin:5px 0}.att-head small,.muted{color:#617080}.att-panel{background:#fff;border:1px solid #e0e5df;border-radius:16px;padding:18px;margin-top:18px}.att-fields{display:flex;flex-wrap:wrap;gap:12px}.att-fields label{display:grid;gap:6px;flex:1;min-width:150px}input,select,button{font:inherit;min-height:44px}input,select{width:100%;box-sizing:border-box;border:1px solid #c6cec9;border-radius:8px;padding:9px;background:#fff}.att-row{padding:16px 0;border-bottom:1px solid #e4e8e2}.att-row:last-child{border-bottom:0}.att-row strong{display:block;margin-bottom:10px}.att-options{display:flex;gap:6px;flex-wrap:wrap}.att-options button{font-size:14px;white-space:nowrap;border:1px solid #c7d0ca;background:#fff;color:#304a43;border-radius:9px;padding:7px 13px;min-width:48px}.att-options button[aria-pressed=true]{background:#204c40;color:#fff;border-color:#204c40}.att-options button[data-status=excused][aria-pressed=true]{background:#946218;border-color:#946218}.att-options button[data-status=absent][aria-pressed=true]{background:#a53c3c;border-color:#a53c3c}.att-note{margin-top:10px;font-size:14px}.att-savebar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce3dd;padding:12px 16px;z-index:5}.att-savebar>div{max-width:820px;margin:auto;display:flex;align-items:center;gap:16px;justify-content:space-between}.att-savebar .btn{width:auto;padding:0 30px}.att-empty{padding:20px 0;color:#617080}.att-summary{margin:14px 0 0;line-height:1.8}.sbtn{border:1px solid #bdd0c4;border-radius:8px;padding:9px 12px;background:#edf4ef;color:#244b3b}.att-note.muted{display:block}.att-panel h2{font-size:18px;margin-top:0}button:disabled{opacity:.6;cursor:wait}#status{scroll-margin-top:16px}#history{margin:14px 0}.att-row[hidden]{display:none}@media(max-width:460px){.att-options{gap:5px}.att-options button{flex:1;padding:7px 4px}.att-head h1{font-size:23px}}
-</style>
-<style>
 .attendance{max-width:900px}.att-panel{padding:16px;margin-top:14px}.att-head h1{font-size:23px}.att-intro{font-size:14px;color:#617080;margin:8px 0}.att-fields{gap:10px}.att-fields label{min-width:130px}.att-lesson details{margin-top:8px}.att-lesson summary{cursor:pointer;color:#617080;font-size:14px;min-height:44px;align-content:center}.att-roster-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.att-roster-head h2{margin:0}.att-toolbar{display:flex;align-items:center;gap:8px;margin-top:12px}.att-toolbar input{flex:1;min-width:0}.att-toolbar .sbtn{white-space:nowrap;flex-shrink:0}.att-summary{font-size:13px;margin:10px 0;line-height:1.8;text-align:left;width:100%;border:0;background:transparent;min-height:44px;padding:0}.att-hint{font-size:12px;color:#617080;margin:8px 0 0}.att-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.att-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:68px;padding:8px 5px;border:1px solid #d5ddd8;border-radius:10px;background:#f7f8f6;color:#3d4c45;cursor:pointer;overflow-wrap:anywhere}.att-person strong{font-size:15px;font-weight:650;line-height:1.35}.att-badge{font-size:12px;line-height:1.3}.att-person[data-current-status=present]{background:#edf6ef;border-color:#b5d6bf;color:#24573a}.att-person[data-current-status=late]{background:#fff6e5;border-color:#e7ca86;color:#78520a}.att-person[data-current-status=excused]{background:#eef3ff;border-color:#b8c9e7;color:#355a90}.att-person[data-current-status=absent]{background:#fff0ef;border-color:#e5b7b3;color:#9d3830}.att-person:focus-visible,.sbtn:focus-visible{outline:3px solid #2d6ea1;outline-offset:2px}.att-person[hidden]{display:none}.att-savebar>div{max-width:900px}.att-dialog{background:#fff;border:0;border-radius:18px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto;margin:auto;box-sizing:border-box;box-shadow:0 15px 70px #142b3940}.att-editor-overlay[open]{display:grid;position:fixed;inset:0;z-index:50;background:#122b3d80;padding:16px;place-items:center;box-sizing:border-box;overflow:auto}.att-modal-open{overflow:hidden}.att-dialog h2{margin:0 0 6px;font-size:22px}.att-dialog p{margin:0 0 16px;font-size:14px;color:#617080}.att-dialog .att-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.att-dialog .att-options button{min-height:48px;font-size:16px}.att-dialog details{margin:16px 0}.att-dialog summary{cursor:pointer;min-height:44px;align-content:center;font-size:14px}.att-dialog .att-note{width:100%;font-size:16px}.att-dialog .dialog-back{width:100%;margin-top:8px}.att-board{padding:0;border:0;width:100%;max-width:none;height:100vh;max-height:none;margin:0;background:#f5f6f3}.att-board[open]{display:flex;flex-direction:column;position:fixed;inset:0;z-index:40}.att-board .att-panel{margin:0;border:0;border-radius:0;display:flex;flex-direction:column;flex:1;min-height:0;padding:16px}.att-board #roster{overflow:auto;align-content:start;flex:1;min-height:0;padding:3px}.att-board .att-savebar{position:static;flex-shrink:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}.att-board .att-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.att-board #openBoard{display:none}.att-board-date{font-size:13px;color:#617080;margin:5px 0 0}.att-person:disabled{cursor:default}.att-board:not([open]),.att-editor-overlay:not([open]){display:none}@media(max-width:560px){.attendance{padding:14px 12px 105px}.att-panel{padding:12px}.att-grid,.att-board .att-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.att-person{min-height:64px}.att-roster-head h2{font-size:18px}.att-summary{font-size:12px}.att-board .att-panel{padding:12px}.att-options button{flex:initial}}
+.att-head{align-items:flex-start}.att-headbtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.att-now{margin:2px 0 0;font-size:14px;color:#24573a}.att-tabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto}.att-tabs button{flex:1;white-space:nowrap;border:1px solid #c7d0ca;background:#fff;color:#304a43;border-radius:10px;padding:8px 10px;font-size:15px;cursor:pointer}.att-tabs button[aria-selected=true]{background:#204c40;color:#fff;border-color:#204c40}.att-count{display:inline-block;margin-left:4px;font-size:12px;background:#f1c27a;color:#4a3000;border-radius:99px;padding:0 7px}.att-tabs button[aria-selected=true] .att-count{background:#fff;color:#204c40}.att-pane[hidden],.att-savebar[hidden]{display:none}.att-newcourse{display:grid;gap:6px;margin-top:10px}.att-fields+.att-fields{margin-top:10px}.att-sub{font-size:11px;color:#7b8794;line-height:1.2}.att-mkdate{display:grid;gap:6px;max-width:220px;margin:6px 0 14px}.att-lesson h2,.att-panel>h2{margin-bottom:10px}
 </style>
 </head>
 <body>
 <script src="../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
-<script src="../../assets/js/supabase-config.js?v=202611270900"></script>
-<script src="../../assets/js/portal/auth.js?v=202611270900"></script>
-<script src="../../assets/js/portal/api.js?v=202611270900"></script>
-<script src="../../assets/js/portal/ui.js?v=202611270900"></script>
+<script src="../../assets/js/supabase-config.js?v=202611301235"></script>
+<script src="../../assets/js/portal/auth.js?v=202611301235"></script>
+<script src="../../assets/js/portal/api.js?v=202611301235"></script>
+<script src="../../assets/js/portal/ui.js?v=202611301235"></script>
+<script src="../../assets/js/portal/attendance-book.js?v=202611301235"></script>
 <script>
 (async function(){
- const A=window.AmasAuth,Api=window.AmasApi,UI=window.AmasUI;
- A.watchSession();const ctx=await A.requireRoleAal2(['attendance_clerk']);if(!ctx)return;
+ const A=window.AmasAuth,Api=window.AmasApi,UI=window.AmasUI,B=window.AmasAttendance,esc=B.esc;
+ const ADMIN=['registrar','academic_admin','super_admin'];
+ A.watchSession();const ctx=await A.requireRoleAal2(['attendance_clerk',...ADMIN]);if(!ctx)return;
+ const asAdmin=!ctx.roles.includes('attendance_clerk');
+ const params=new URLSearchParams(location.search),cohortParam=asAdmin?(params.get('cohort')||''):'';
+ const st=document.createElement('style');st.textContent=B.CSS;document.head.appendChild(st);
  const main=document.createElement('main');main.className='attendance';document.body.appendChild(main);
- main.innerHTML='<header class="att-head"><div><small id="attendanceWho">AMAS · 考勤负责人</small><h1>10月班考勤</h1></div><button id="out" type="button" class="link">退出登录</button></header>'+
- '<p class="att-intro">确认到齐后一键出席，点姓名修改请假、缺席或迟到。保存后生效。</p>'+
- '<section class="att-panel att-lesson"><div class="att-fields"><label for="day">上课日期<input type="date" id="day"></label><label for="session">课次<select id="session"></select></label></div><details id="newTitle"><summary>课程 / 主题（选填）</summary><input id="title" aria-label="课程或主题" maxlength="120" placeholder="例如：第3课"></details><button type="button" class="link" id="reload">重新读取这一天</button></section>'+
- '<section class="att-panel" id="rosterPanel"><div id="status" class="msg" role="status" tabindex="-1"></div><div class="att-roster-head"><div><h2 id="rosterTitle">本班名单</h2><p id="boardDate" class="att-board-date"></p></div><button id="openBoard" type="button" class="sbtn">全屏点名</button><button id="closeBoard" type="button" class="sbtn" hidden>返回</button></div><div class="att-toolbar"><input id="search" type="search" aria-label="查找姓名" placeholder="查找姓名"><button id="present" type="button" class="sbtn">一键出席</button></div><p class="att-hint">只将未登记成员设为出席，已标记的请假、缺席和迟到保留。</p><button id="summary" type="button" class="att-summary link" aria-live="polite" aria-pressed="false" title="点击切换：只看未登记 / 全部成员"></button><div id="incomplete" class="notice" hidden><p id="incompleteText"></p><button id="backToMark" type="button" class="sbtn">返回补登</button> <button id="saveIncomplete" type="button" class="sbtn">保存未完成记录</button></div><div id="roster" class="att-grid"></div></section>'+
+ main.innerHTML='<header class="att-head"><div><small id="attendanceWho">AMAS · '+(asAdmin?'管理员':'考勤负责人')+'</small><h1 id="pageTitle">考勤</h1><p id="courseNow" class="att-now"></p></div><div class="att-headbtns">'+(asAdmin?'<a class="link" href="../admin/attendance/'+(cohortParam?'?name='+encodeURIComponent(cohortParam):'')+'">返回管理后台</a>':'')+'<button id="out" type="button" class="link">退出登录</button></div></header>'+
+ '<nav class="att-tabs" role="tablist" aria-label="考勤功能"><button type="button" role="tab" data-tab="mark" aria-selected="true">点名</button><button type="button" role="tab" data-tab="makeup" aria-selected="false">补课<span id="mkCount" class="att-count"></span></button><button type="button" role="tab" data-tab="log" aria-selected="false">记录</button><button type="button" role="tab" data-tab="names" aria-selected="false">名单与教材<span id="nameCount" class="att-count"></span></button></nav>'+
+ '<div id="status" class="msg" role="status" tabindex="-1"></div>'+
+ '<section class="att-pane" id="pane-mark" role="tabpanel">'+
+  '<div class="att-panel att-lesson"><h2>这次上课</h2><div class="att-fields"><label for="day">上课日期<input type="date" id="day"></label><label for="course">教材<select id="course"></select></label></div>'+
+  '<label id="newCourseWrap" class="att-newcourse" hidden>新教材名称<input id="newCourse" maxlength="60" placeholder="例如：门徒训练"></label>'+
+  '<div class="att-fields"><label for="lesson">第几课<input id="lesson" type="number" inputmode="numeric" min="1" max="200"></label><label for="part">部分<select id="part">'+B.PARTS.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label></div>'+
+  '<p id="lessonHint" class="att-hint"></p><button type="button" class="link" id="reload">重新读取</button></div>'+
+  '<div class="att-panel" id="rosterPanel"><div class="att-roster-head"><h2>点名</h2><button id="allPresent" type="button" class="sbtn">其余全部出席</button></div>'+
+  '<p class="att-hint">先点「其余全部出席」，再点姓名改成请假、缺席或迟到。请假和缺席会自动进入「补课」。</p><div class="att-toolbar"><input id="search" type="search" aria-label="查找姓名" placeholder="查找姓名"></div><p id="summary" class="att-summary"></p><div id="roster" class="att-grid"></div><p id="pendingHint" class="att-hint"></p></div>'+
+ '</section>'+
+ '<section class="att-pane" id="pane-makeup" role="tabpanel" hidden><div class="att-panel"><h2>补课登记</h2><p class="att-hint">学员补完课后点「已补课」，按下面的日期记录；不需要补的点「免补」。</p><label class="att-mkdate" for="makeupDate">补课日期<input type="date" id="makeupDate"></label><div id="makeupList"></div></div></section>'+
+ '<section class="att-pane" id="pane-log" role="tabpanel" hidden><div class="att-panel"><h2>上课记录</h2><p class="att-hint">点「修改」回到点名页改那一天。</p><div id="logList"></div></div></section>'+
+ '<section class="att-pane" id="pane-names" role="tabpanel" hidden><div class="att-panel"><h2>名单与教材</h2><div id="namesList"></div><div id="courseList"></div></div></section>'+
  '<footer class="att-savebar" id="savebar"><div><span id="saveState" role="status">正在读取…</span><button class="btn" id="save" type="button" disabled>保存考勤</button></div></footer>'+
- '<div id="board" class="att-board" role="dialog" aria-modal="true" aria-labelledby="rosterTitle" hidden></div>'+
  '<div id="memberEditor" class="att-editor-overlay" role="dialog" aria-modal="true" aria-labelledby="memberName" hidden><div class="att-dialog"><h2 id="memberName"></h2><p>点选状态，即可返回全班名单。</p><div id="memberOptions" class="att-options" role="group" aria-label="考勤状态"></div><details id="noteDetails"><summary>考勤备注（选填）</summary><label for="memberNote" class="muted">勿填病情等隐私</label><input id="memberNote" class="att-note" maxlength="500" placeholder="例如：已提前请假"></details><button id="closeMember" class="sbtn dialog-back" type="button">返回名单</button></div></div>';
- A.getProfile().then(p=>{if(p?.display_name&&!A.sessionEnded())main.querySelector('#attendanceWho').textContent=p.display_name+' · 考勤负责人';}).catch(()=>{});
- const $=s=>main.querySelector(s);const STATES=[['','未登记'],['present','出席'],['late','迟到'],['excused','请假'],['absent','缺席']];
- let data=null,selected=null,draft=new Map(),dirty=false,busy=false,uncertain=false,loadedDay='',editing=null,returnCard=null,boardSearch='',onlyUnmarked=false,boardOnlyUnmarked=false;
- const panelHome=document.createComment('roster panel'),saveHome=document.createComment('save controls');
- $('#rosterPanel').before(panelHome);$('#savebar').before(saveHome);
+ const $=s=>main.querySelector(s);
+ const STATES=[['present','出席'],['late','迟到'],['excused','请假'],['absent','缺席'],['','未登记']];
  $('#memberOptions').innerHTML=STATES.map(([v,t])=>'<button type="button" data-status="'+v+'" aria-pressed="false">'+t+'</button>').join('');
- $('#day').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- $('#out').onclick=()=>{if(!dirty||confirm('还有未保存的考勤，确定退出吗？')){dirty=false;A.signOut();}};
- function say(text,error=false){const el=$('#status');el.className='msg show '+(error?'err':'ok');el.textContent=text;}
- function state(){ $('#save').disabled=busy||!dirty||uncertain||!data?.roster.length;$('#present').disabled=busy||uncertain||!data?.roster.length;$('#openBoard').disabled=busy||!data?.roster.length;
- main.querySelectorAll('.att-person,[data-status],#memberNote').forEach(el=>el.disabled=busy||uncertain);
- $('#saveState').textContent=busy?'正在处理…':!data?'名单未读取，请重试':uncertain?'结果待核实，请重新读取':dirty?'有未保存的修改':'已与系统记录同步';
- ['#day','#session','#reload','#title','#search','#summary','#backToMark','#saveIncomplete'].forEach(id=>$(id).disabled=busy||(!data&&['#session','#title','#search'].includes(id))); 
- }
- function counts(){$('#incomplete').hidden=true;const c={};for(const v of draft.values())c[v.status]=(c[v.status]||0)+1;$('#summary').textContent=STATES.map(([s,t])=>t+' '+(c[s]||0)).join(' · ');state();}
- function filter(){const q=$('#search').value.trim().toLowerCase();main.querySelectorAll('.att-person').forEach(el=>el.hidden=!el.dataset.name.includes(q)||(onlyUnmarked&&el.dataset.currentStatus!==''));}
- function paintPerson(id){const el=$('#roster').querySelector('[data-id="'+id+'"]'),m=draft.get(id);if(!el||!m)return;const name=data.roster.find(p=>p.id===id)?.name||'未填姓名',label=STATES.find(s=>s[0]===m.status)[1];el.dataset.currentStatus=m.status;el.querySelector('.att-badge').textContent=label+(m.note?' · 有备注':'');el.setAttribute('aria-label',name+'，'+label+(m.note?'，有备注':'')+'，点击修改');}
- function isOpen(id){return $(id).hasAttribute('open');}
- function topLayer(){return isOpen('#memberEditor')?$('#memberEditor'):isOpen('#board')?$('#board'):null;}
- function syncLayers(){const top=topLayer();Array.from(main.children).forEach(el=>{if(top&&el!==top){el.setAttribute('aria-hidden','true');el.style.pointerEvents='none';}else{el.removeAttribute('aria-hidden');el.style.pointerEvents='';}});document.body.classList.toggle('att-modal-open',!!top);}
- function openLayer(el,focus){el.hidden=false;el.setAttribute('open','');el.removeAttribute('aria-hidden');el.style.pointerEvents='';focus.focus();syncLayers();}
- function closeMember(){if(!isOpen('#memberEditor'))return;$('#memberEditor').hidden=true;$('#memberEditor').removeAttribute('open');editing=null;syncLayers();if(returnCard?.isConnected)returnCard.focus();}
- function closeBoard(){if(isOpen('#memberEditor'))closeMember();$('#board').hidden=true;$('#board').removeAttribute('open');panelHome.after($('#rosterPanel'));saveHome.after($('#savebar'));$('#closeBoard').hidden=true;$('#search').value=boardSearch;onlyUnmarked=boardOnlyUnmarked;$('#summary').setAttribute('aria-pressed',String(onlyUnmarked));filter();syncLayers();$('#openBoard').focus();}
- function fitBoard(){if(isOpen('#board'))$('#board').style.height=window.innerHeight+'px';}
- document.addEventListener('keydown',e=>{const top=topLayer();if(!top||e.isComposing)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(isOpen('#memberEditor'))closeMember();else closeBoard();return;}if(e.key!=='Tab')return;const controls=Array.from(top.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]')).filter(el=>el.getClientRects().length>0),first=controls[0],last=controls[controls.length-1];if(!first)return;if(e.shiftKey&&(document.activeElement===first||!controls.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!controls.includes(document.activeElement))){e.preventDefault();first.focus();}});
- window.addEventListener('resize',fitBoard);
- function editPerson(id){if(busy||uncertain||!draft.has(id))return;editing=id;returnCard=$('#roster').querySelector('[data-id="'+id+'"]');const m=draft.get(id);$('#memberName').textContent=data.roster.find(p=>p.id===id)?.name||'未填姓名';$('#memberNote').value=m.note;$('#noteDetails').open=false;main.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===m.status)));openLayer($('#memberEditor'),$('#memberOptions').querySelector('[aria-pressed="true"]'));}
- function renderRoster(){
-  $('#roster').innerHTML=data.roster.length?data.roster.map(p=>'<button type="button" class="att-person" data-id="'+p.id+'" data-name="'+UI.esc((p.name||'').toLowerCase())+'" aria-haspopup="dialog" aria-controls="memberEditor"><strong>'+UI.esc(p.name||'未填姓名')+'</strong><span class="att-badge"></span></button>').join(''):'<p class="att-empty">本班暂时没有名单，请联系教务核对分班。</p>';
-  main.querySelectorAll('.att-person').forEach(b=>{paintPerson(Number(b.dataset.id));b.onclick=()=>editPerson(Number(b.dataset.id));});$('#boardDate').textContent=loadedDay+(selected?.title?' · '+selected.title:' · 新建当日考勤');filter();counts();
- }
- main.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{if(busy||uncertain||!draft.has(editing))return;draft.get(editing).status=b.dataset.status;dirty=true;paintPerson(editing);counts();filter();closeMember();});
- $('#memberNote').oninput=()=>{if(busy||uncertain||!draft.has(editing))return;draft.get(editing).note=$('#memberNote').value;dirty=true;paintPerson(editing);counts();};
- $('#closeMember').onclick=closeMember;
- $('#openBoard').onclick=()=>{if(busy||!data?.roster.length)return;boardSearch=$('#search').value;boardOnlyUnmarked=onlyUnmarked;onlyUnmarked=false;$('#summary').setAttribute('aria-pressed','false');$('#search').value='';filter();$('#board').append($('#rosterPanel'),$('#savebar'));$('#closeBoard').hidden=false;openLayer($('#board'),$('#closeBoard'));fitBoard();};
- $('#closeBoard').onclick=closeBoard;
- function selectSession(id){selected=data.sessions.find(s=>s.id===id)||null;if(selected?.roster)data.roster=selected.roster;else data.roster=data.currentRoster;draft=new Map(data.roster.map(p=>[p.id,{id:p.id,status:'',note:''}]));for(const m of selected?.marks||[])if(draft.has(m.id))draft.set(m.id,{id:m.id,status:m.status,note:m.note});dirty=false;uncertain=false;$('#newTitle').hidden=!!selected;$('#title').value='';renderRoster();}
- function validate(d){return d&&d.cohort==='10月班'&&d.day===$('#day').value&&Array.isArray(d.roster)&&Array.isArray(d.sessions)&&new Set(d.roster.map(p=>p.id)).size===d.roster.length&&d.roster.every(p=>Number.isSafeInteger(p.id)&&typeof p.name==='string')&&d.sessions.every(s=>(!s.roster||(Array.isArray(s.roster)&&s.roster.every(p=>Number.isSafeInteger(p.id)&&typeof p.name==='string')&&new Set(s.roster.map(p=>p.id)).size===s.roster.length))&&typeof s.id==='string'&&typeof s.title==='string'&&Number.isSafeInteger(s.version)&&Array.isArray(s.marks)&&s.marks.every(m=>Number.isSafeInteger(m.id)&&STATES.some(x=>x[0]===m.status)&&typeof m.note==='string'));}
+ let book=null,day=B.today(),session=null,people=[],saved=new Map(),draft=new Map(),busy=false,uncertain=false,editing=null,returnCard=null,mkFilter='pending',tab='mark';
+ $('#day').value=params.get('day')&&/^\d{4}-\d{2}-\d{2}$/.test(params.get('day'))?params.get('day'):day;day=$('#day').value;$('#makeupDate').value=B.today();
+ A.getProfile().then(p=>{if(p?.display_name&&!A.sessionEnded())$('#attendanceWho').textContent=p.display_name+' · '+(asAdmin?'管理员':'考勤负责人');}).catch(()=>{});
+ function say(text,error=false){const el=$('#status');el.className='msg show '+(error?'err':'ok');el.textContent=text;if(error)el.focus();}
  async function call(name,args){let timer;try{return await Promise.race([Api.rpc(name,args),new Promise(resolve=>{timer=setTimeout(()=>resolve({error:true}),20000);})]);}catch(e){return {error:true};}finally{clearTimeout(timer);}}
- async function load(){busy=true;state();const result=await call('attendance_day',{p_day:$('#day').value});busy=false;
-  if(result.error||!validate(result.data)){data=null;$('#roster').innerHTML='<p class="att-empty">未能读取名单，这不表示没有记录。</p>';say('读取失败，请重试。',true);state();return false;}
-  data=result.data;data.currentRoster=data.roster;loadedDay=data.day;$('#session').innerHTML=data.sessions.length?data.sessions.map(s=>'<option value="'+UI.esc(s.id)+'">'+UI.esc(s.title||'当日考勤')+'</option>').join(''):'<option value="">新建当日考勤</option>';
-  selectSession(data.sessions.some(s=>s.id===selected?.id)?selected.id:data.sessions[0]?.id);return true;
+ const courseValue=()=>$('#course').value==='__new'?$('#newCourse').value.trim():$('#course').value;
+ const meta=()=>({course:courseValue(),lesson:Number($('#lesson').value),part:$('#part').value});
+ const metaChanged=()=>{if(!session)return false;const m=meta();return m.course!==(session.course||'')||m.lesson!==(session.lesson||0)||m.part!==(session.part||'');};
+ const isDirty=()=>!!book&&(people.some(p=>(draft.get(p.id)?.status||'')!==(saved.get(p.id)?.status||'')||(draft.get(p.id)?.note||'')!==(saved.get(p.id)?.note||''))||metaChanged());
+ window.onbeforeunload=e=>{if(isDirty()){e.preventDefault();e.returnValue='';}};
+ function state(){
+  const dirty=isDirty();
+  $('#save').disabled=busy||uncertain||!book||!dirty;
+  ['#day','#course','#lesson','#part','#allPresent','#reload','#newCourse','#search'].forEach(id=>$(id).disabled=busy||(!book&&id!=='#reload'));
+  main.querySelectorAll('.att-person,#memberOptions [data-status],#memberNote').forEach(el=>el.disabled=busy||uncertain);
+  $('#saveState').textContent=busy?'正在处理…':!book?'名单未读取，请重试':uncertain?'结果待核实，请重新读取':dirty?'有未保存的修改':session?'已与系统记录同步':'新的一次上课，点名后保存';
+  const counts={present:0,late:0,excused:0,absent:0,'':0};people.forEach(p=>counts[draft.get(p.id)?.status||'']++);
+  $('#summary').textContent=people.length?'出席 '+counts.present+' · 迟到 '+counts.late+' · 请假 '+counts.excused+' · 缺席 '+counts.absent+' · 未登记 '+counts['']:'';
+  main.querySelectorAll('.att-person').forEach(b=>{const v=draft.get(Number(b.dataset.id))?.status||'';b.dataset.currentStatus=v;b.querySelector('.att-badge').textContent=STATES.find(x=>x[0]===v)[1]+(draft.get(Number(b.dataset.id))?.note?' · 有备注':'');b.setAttribute('aria-label',b.dataset.label+'，'+STATES.find(x=>x[0]===v)[1]);});
  }
- $('#day').onchange=async()=>{if(dirty&&!confirm('这一天有未保存的修改，确定切换日期吗？')){$('#day').value=loadedDay;return;}dirty=false;uncertain=false;await load();};
- $('#session').onchange=()=>{if(dirty&&!confirm('有未保存的修改，确定切换课次吗？')){$('#session').value=selected?.id||'';return;}selectSession($('#session').value);};
- $('#reload').onclick=async()=>{if(dirty&&!confirm(uncertain?'重新读取以核实系统记录；未保存的修改会丢弃，继续吗？':'丢弃未保存修改并重新读取吗？'))return;if(await load())say('已重新读取，请核对考勤。');};
- $('#search').oninput=filter;
- $('#summary').onclick=()=>{onlyUnmarked=!onlyUnmarked;$('#summary').setAttribute('aria-pressed',String(onlyUnmarked));filter();};
- $('#backToMark').onclick=()=>{$('#incomplete').hidden=true;onlyUnmarked=true;$('#search').value='';$('#summary').setAttribute('aria-pressed','true');filter();$('#roster').querySelector('.att-person:not([hidden])')?.focus();};
- $('#saveIncomplete').onclick=()=>{if(!$('#incomplete').hidden)persist();};
- $('#title').oninput=()=>{dirty=true;state();};
- $('#present').onclick=()=>{if(!data||busy||uncertain)return;let changed=false;for(const m of draft.values())if(m.status===''){m.status='present';changed=true;}if(!changed)return;dirty=true;main.querySelectorAll('.att-person').forEach(b=>paintPerson(Number(b.dataset.id)));counts();filter();};
- $('#save').onclick=()=>{if(busy||uncertain||!dirty||!data)return;const missing=[...draft.values()].filter(m=>!m.status).length;if(missing){$('#incompleteText').textContent='还有 '+missing+' 人未登记。未登记不会算作出席；可返回补登，也可保存未完成记录稍后继续。';$('#incomplete').hidden=false;$('#backToMark').focus();return;}persist();};
- async function persist(){
-  if(busy||uncertain||!dirty||!data)return;busy=true;state();main.querySelectorAll('[data-status],[data-note]').forEach(el=>el.disabled=true);
-  const r=await call('attendance_save',{p_day:loadedDay,p_session:selected?.id||null,p_version:selected?.version||0,p_title:$('#title').value,p_entries:[...draft.values()]});busy=false;
-  if(r.error||!r.data||typeof r.data.ok!=='boolean'||(r.data.ok&&(!r.data.session||!Number.isSafeInteger(r.data.version)))){uncertain=true;say('没有收到可靠的保存结果。请重新读取这一天核实，暂时不要重复登记。',true);state();return;}
-  if(!r.data.ok){const msg={conflict:'记录已被其他人修改，请重新读取后核对。',reload_required:'这一天已有考勤，请重新读取核对，系统没有重复新建。',outside_roster:'班级名单已变化，请重新读取。',outside_cohort:'无权修改这次考勤。',validation_failed:'内容未通过检查，请核对状态和备注。'};uncertain=true;say(msg[r.data.error]||'保存未完成，请重新读取核对。',true);state();return;}
-  dirty=false;selected={id:r.data.session,version:r.data.version};if(await load()){const missing=[...draft.values()].filter(m=>!m.status).length;say(missing?'未完成记录已保存，还有 '+missing+' 人未登记。':'考勤已保存。');}
+ function fillCourses(selectedTitle){
+  const list=book.courses.map(c=>c.title);if(selectedTitle&&!list.includes(selectedTitle))list.push(selectedTitle);
+  $('#course').innerHTML=list.map(t=>{const c=book.courses.find(x=>x.title===t);return '<option value="'+esc(t)+'">'+esc(t)+(c?'（'+B.COURSE_STATUS[c.status]+'）':'')+'</option>';}).join('')+'<option value="__new">＋ 开始新教材…</option>';
+  $('#course').value=selectedTitle||B.currentCourse(book)||'__new';$('#newCourseWrap').hidden=$('#course').value!=='__new';
  }
- window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
- await load();
+ function hint(){
+  const c=courseValue(),last=c?B.lastSession(book,c):null;
+  if(session){$('#lessonHint').textContent=session.report==='no_report'?'这一天历史上没有考勤报告。现在补登并保存，就记为已登记。':session.source==='import'?'这一天来自历史表格（只记了请假）。可以补登其他人的出席，改完点保存。':'这一天已有记录，修改后点保存。';return;}
+  $('#lessonHint').textContent='新的一次上课'+(last&&last.day!==day?' · 上次：'+c+' '+B.lessonLabel(last)+'（'+B.md(last.day)+'）':'')+'。课次已按上次自动填好，不对可以改。';
+ }
+ function openDay(d){
+  day=d;session=book.byDay(d)[0]||null;
+  const course=session?.course||B.currentCourse(book);fillCourses(course);
+  if(session&&session.lesson){$('#lesson').value=session.lesson;$('#part').value=session.part||'';}
+  else{const s=B.suggest(book,course);$('#lesson').value=s.lesson;$('#part').value=s.part;}
+  const ids=new Set(session?session.roster:[]);
+  people=book.people.filter(p=>!p.pending&&(p.current||ids.has(p.id)||(session&&book.mark(session,p)))&&!(p.joined_on&&p.joined_on>d)).sort((a,b)=>a.label.localeCompare(b.label,'zh'));
+  saved=new Map();for(const p of people){const m=session&&book.mark(session,p);if(m)saved.set(p.id,{status:m.status,note:m.note||''});}
+  draft=new Map([...saved].map(([k,v])=>[k,{...v}]));
+  $('#roster').innerHTML=people.length?people.map(p=>'<button type="button" class="att-person" data-id="'+p.id+'" data-label="'+esc(p.label)+'" aria-haspopup="dialog" aria-controls="memberEditor"><strong>'+esc(p.label)+'</strong>'+(p.sub?'<small class="att-sub">'+esc(p.sub)+'</small>':'')+'<span class="att-badge"></span></button>').join(''):'<p class="att-empty">本班暂时没有名单，请联系教务核对分班。</p>';
+  main.querySelectorAll('.att-person').forEach(b=>b.onclick=()=>openMember(Number(b.dataset.id),b));$('#search').value='';
+  const pend=book.people.filter(p=>p.pending).length;$('#pendingHint').textContent=pend?'还有 '+pend+' 个历史表格里的称呼没有对应到在册学员，请到「名单与教材」对应。':'';
+  hint();state();
+ }
+ function renderSide(){
+  $('#makeupList').innerHTML=B.makeupHtml(book,mkFilter);
+  $('#logList').innerHTML=B.dailyHtml(book,s=>'?day='+s.day+(cohortParam?'&cohort='+encodeURIComponent(cohortParam):''));
+  $('#namesList').innerHTML=B.namesHtml(book);$('#courseList').innerHTML=B.coursesHtml(book);
+  const pend=B.makeups(book).filter(x=>x.makeup==='pending').length;$('#mkCount').textContent=pend?' '+pend:'';
+  const names=book.people.filter(p=>p.pending).length;$('#nameCount').textContent=names?' '+names:'';
+  const cur=B.currentCourse(book),last=cur&&B.lastSession(book,cur),done=book.courses.filter(c=>c.status==='done').map(c=>'《'+c.title+'》');
+  $('#courseNow').textContent=(done.length?'已完成 '+done.join('、')+' · ':'')+(cur?'正在进行《'+cur+'》'+(last?'，上到 '+B.lessonLabel(last):''):'');
+ }
+ async function load(keepDay){
+  busy=true;state();
+  const r=await call('attendance_book',{p_cohort:cohortParam||null});busy=false;
+  if(A.sessionEnded())return false;
+  if(r.error||!B.valid(r.data)){book=null;uncertain=false;state();say('考勤读取失败，请点「重新读取」。这不表示没有记录。',true);return false;}
+  book=B.prepare(r.data);uncertain=false;$('#pageTitle').textContent=book.cohort+'考勤';document.title=book.cohort+'考勤 | AMAS';
+  renderSide();if(!keepDay)openDay($('#day').value||B.today());else state();return true;
+ }
+ function openMember(id,card){editing=id;returnCard=card;const p=people.find(x=>x.id===id);$('#memberName').textContent=p?.label||'';const d=draft.get(id)||{status:'',note:''};$('#memberNote').value=d.note||'';$('#noteDetails').open=!!d.note;main.querySelectorAll('#memberOptions [data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===(d.status||''))));const ed=$('#memberEditor');ed.hidden=false;ed.setAttribute('open','');document.body.classList.add('att-modal-open');ed.querySelector('[aria-pressed=true]')?.focus();}
+ function closeMember(){const ed=$('#memberEditor');ed.hidden=true;ed.removeAttribute('open');document.body.classList.remove('att-modal-open');editing=null;returnCard?.focus();}
+ main.querySelectorAll('#memberOptions [data-status]').forEach(b=>b.onclick=()=>{if(editing===null)return;const note=$('#memberNote').value.trim();draft.set(editing,{status:b.dataset.status,note});closeMember();state();});
+ $('#memberNote').oninput=()=>{if(editing===null)return;const d=draft.get(editing)||{status:'',note:''};draft.set(editing,{...d,note:$('#memberNote').value.trim()});state();};
+ $('#closeMember').onclick=closeMember;
+ $('#memberEditor').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeMember();return;}if(e.key!=='Tab')return;const f=[...$('#memberEditor').querySelectorAll('button,summary,input')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+ $('#search').oninput=()=>{const q=$('#search').value.trim().toLowerCase();main.querySelectorAll('.att-person').forEach(b=>{b.hidden=!!q&&!(b.dataset.label+' '+(b.querySelector('.att-sub')?.textContent||'')).toLowerCase().includes(q);});};
+ $('#allPresent').onclick=()=>{let n=0;for(const p of people){const d=draft.get(p.id);if(!d||!d.status){draft.set(p.id,{status:'present',note:d?.note||''});n++;}}state();say(n?'已把 '+n+' 位未登记的设为出席；请假、缺席、迟到保持不变。':'没有未登记的人。');};
+ $('#course').onchange=()=>{$('#newCourseWrap').hidden=$('#course').value!=='__new';if(!session){const s=B.suggest(book,courseValue());$('#lesson').value=s.lesson;$('#part').value=s.part;}hint();state();if(!$('#newCourseWrap').hidden)$('#newCourse').focus();};
+ ['#lesson','#part','#newCourse'].forEach(id=>$(id).addEventListener('input',()=>{hint();state();}));$('#part').onchange=state;
+ async function leaveDraft(){return !isDirty()||await UI.confirmDialog({title:'放弃未保存的考勤？',text:'这一天的修改还没保存。',confirmLabel:'放弃修改',cancelLabel:'继续编辑',danger:true});}
+ $('#day').onchange=async()=>{const d=$('#day').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;if(!await leaveDraft()){$('#day').value=day;return;}openDay(d);};
+ $('#reload').onclick=async()=>{if(!await leaveDraft())return;uncertain=false;if(await load(false))say('已重新读取。');};
+ $('#out').onclick=async()=>{if(await leaveDraft()){draft=new Map(saved);A.signOut();}};
+ function showTab(t){tab=t;main.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));main.querySelectorAll('.att-pane').forEach(p=>p.hidden=p.id!=='pane-'+t);$('#savebar').hidden=t!=='mark';}
+ main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ $('#logList').addEventListener('click',async e=>{const a=e.target.closest('a[href^="?day="]');if(!a)return;e.preventDefault();const d=new URLSearchParams(a.getAttribute('href').slice(1)).get('day');if(!await leaveDraft())return;$('#day').value=d;openDay(d);showTab('mark');window.scrollTo(0,0);});
+ const pane=main;
+ B.bind(pane,{book:()=>book,cohort:()=>book?.cohort||cohortParam||null,rpc:call,say,confirm:o=>UI.confirmDialog(o),busy:()=>busy,setBusy:b=>{busy=b;state();},
+  makeupDate:()=>$('#makeupDate').value||B.today(),setFilter:f=>{mkFilter=f;$('#makeupList').innerHTML=B.makeupHtml(book,mkFilter);},
+  after:async()=>{const keep=isDirty();await load(keep);if(keep)say('其他修改已保存；点名页还有未保存的考勤。');}});
+ $('#save').onclick=async()=>{
+  if(busy||uncertain||!book||!isDirty())return;
+  const m=meta();
+  if(!m.course)return say('请填写教材名称。',true);
+  if(!Number.isInteger(m.lesson)||m.lesson<1||m.lesson>200)return say('请填写第几课（1–200）。',true);
+  let entries;
+  if(!session){entries=people.map(p=>({id:p.id,status:draft.get(p.id)?.status||'',note:draft.get(p.id)?.note||''}));
+   const blank=entries.filter(e=>!e.status).length;
+   if(blank===entries.length)return say('还没有点名。先点「其余全部出席」，再标出请假、缺席的人。',true);
+   if(blank&&!await UI.confirmDialog({title:'还有 '+blank+' 人未登记',text:'未登记的人不算出席也不算缺课。仍要保存吗？',confirmLabel:'仍然保存',cancelLabel:'返回点名'}))return;}
+  else{entries=people.filter(p=>(draft.get(p.id)?.status||'')!==(saved.get(p.id)?.status||'')||(draft.get(p.id)?.note||'')!==(saved.get(p.id)?.note||'')).map(p=>({id:p.id,status:draft.get(p.id)?.status||'',note:draft.get(p.id)?.note||''}));
+   if(!entries.length&&people.length){const p=people.find(x=>saved.has(x.id))||people[0];entries=[{id:p.id,status:draft.get(p.id)?.status||'',note:draft.get(p.id)?.note||''}];}}
+  busy=true;state();
+  const r=await call('attendance_lesson_save',{p_cohort:cohortParam||null,p_day:day,p_session:session?.id||null,p_version:session?session.version:0,p_course:m.course,p_lesson:m.lesson,p_part:m.part,p_entries:entries});
+  busy=false;if(A.sessionEnded())return;
+  if(r.error||!r.data){uncertain=true;state();return say('没有收到可靠的保存结果。请点「重新读取」核对后再改，不要重复提交。',true);}
+  if(r.data.ok!==true){const msg={conflict:'其他人刚修改过这一天的考勤。你的修改还在，请点「重新读取」后再改。',reload_required:'这一天已经有人建了记录。请点「重新读取」后再改。',validation_failed:'填写的内容不符合要求，请检查。',outside_roster:'名单有变化，请重新读取。',outside_cohort:'不在你负责的班级。'}[r.data.error]||'保存失败，请重试。';if(['conflict','reload_required','outside_roster'].includes(r.data.error))uncertain=true;state();return say(msg,true);}
+  const ok=await load(false);if(ok){say('考勤已保存：'+day+' '+m.course+' '+B.lessonLabel({lesson:m.lesson,part:m.part})+'。');}
+ };
+ showTab('mark');
+ await load(false);
 })();
 </script>
 </body>
