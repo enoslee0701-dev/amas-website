@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>课程录音管理 | AMAS</title>
+<link rel="icon" href="../../../assets/img/favicon.png">
+<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040834">
+<style>
+.rf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.rf label,.filebox{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}.rf .wide{grid-column:1/-1}
+.rf input,.rf select,.filebox input{min-height:44px;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:8px 10px;font:inherit;font-weight:400}
+.filebox{margin:0 0 12px}
+.sbtn{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts .btn{width:auto;padding:0 26px;margin:0}
+progress{width:100%;height:12px;margin-top:10px}
+.it{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.it>div:first-child{flex:1 1 240px}.it b{color:var(--navy)}.it small{display:block;color:var(--muted);font-size:13px}.it audio{width:100%}
+</style>
+</head>
+<body>
+<script src="../../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
+<script src="../../../assets/js/supabase-config.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/auth.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/api.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/ui.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/shell.js?v=202612040834"></script>
+<script>
+(async function(){
+  const A = window.AmasAuth, Api = window.AmasApi, UI = window.AmasUI, esc = UI.esc;
+  const mounted = await window.AmasShell.mount({ space: "admin", title: "课程录音", allow: ["registrar", "academic_admin", "super_admin"], requireAal2: true });
+  if (!mounted) return;
+  const { main } = mounted, BUCKET = "class-recordings", LIMIT = 50 * 1024 * 1024;
+  const PARTS = ["", "第1部分", "第2部分", "第3部分", "第4部分", "完整授课"];
+  main.innerHTML = '<h1>课程录音</h1><p class="lead">上传后，对应班级的学员登录账号就能回听；没有学员账号的人听不到。</p>' +
+    '<form class="card" id="f" novalidate><h2 id="ft" style="margin:0 0 12px">上传录音</h2>' +
+    '<label class="filebox" id="fileWrap">录音文件（手机录音、Zoom 录音或录像都可以，会自动压缩）<input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.mp4,.mov"></label>' +
+    '<div class="rf"><label>给谁听<select id="who"></select></label><label>是哪一次课<select id="ses"></select></label>' +
+    '<label>教材<input id="course" maxlength="60" list="courses"><datalist id="courses"></datalist></label><label>第几课<input id="lesson" type="number" inputmode="numeric" min="1" max="200"></label>' +
+    '<label>部分<select id="part">' + PARTS.map((p) => '<option value="' + p + '">' + (p || "不分部分") + '</option>').join("") + '</select></label><label>上课日期<input id="day" type="date"></label>' +
+    '<label class="wide">说明（可不填）<input id="title" maxlength="100" placeholder="例如：某某老师主讲"></label></div>' +
+    '<div class="acts"><button class="btn" id="save" type="submit">上传</button><button class="sbtn" id="cancel" type="button" hidden>取消修改</button></div>' +
+    '<progress id="bar" max="1" value="0" hidden></progress><div class="msg" id="msg" role="status"></div></form>' +
+    '<div class="card" style="margin-top:14px"><h2 style="margin:0 0 4px">已上传的录音</h2><div class="who" id="used"></div><div id="list"></div></div>';
+  const $ = (id) => document.getElementById(id);
+  let rows = [], sessions = [], editing = null, busy = false;
+  const say = (t, err) => { $("msg").className = "msg show " + (err ? "err" : "ok"); $("msg").textContent = t; };
+  const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB";
+  const mins = (s) => s ? Math.max(1, Math.round(s / 60)) + " 分钟" : "";
+  const name = (r) => ["《" + r.course + "》" + (r.lesson_no ? "第" + r.lesson_no + "课" : ""), r.lesson_part, r.title].filter(Boolean).join(" · ");
+  const lock = (on) => { busy = on; $("save").disabled = on; $("cancel").disabled = on; $("file").disabled = on; $("list").querySelectorAll("button").forEach((b) => b.disabled = on); };
+  window.onbeforeunload = (e) => { if (busy) { e.preventDefault(); e.returnValue = ""; } };
+
+  const co = await Api.select("submission_cohorts", { columns: "name" });
+  if (co.error || !Array.isArray(co.data)) return UI.error(main, { message: "没能读到班级，请稍后重试。", onRetry: () => location.reload() });
+  $("who").innerHTML = co.data.map((c) => '<option value="' + esc(c.name) + '">' + esc(c.name) + '</option>').join("") + '<option value="*">全部学员</option>';
+  if (co.data.some((c) => c.name === "10月班")) $("who").value = "10月班";
+
+  // 从考勤记录里选一次课，教材 / 课次 / 日期就自动填好
+  async function loadSessions() {
+    const w = $("who").value; sessions = [];
+    $("ses").innerHTML = '<option value="">自己填写</option>';
+    if (w === "*") return;
+    const { data } = await Api.rpc("attendance_book", { p_cohort: w });
+    if ($("who").value !== w || !data || !Array.isArray(data.sessions)) return;
+    sessions = data.sessions.slice().sort((a, b) => b.day.localeCompare(a.day));
+    $("ses").innerHTML += sessions.map((s, i) => '<option value="' + i + '">' + esc(s.day.slice(5) + " " + (s.course || s.title || "") + (s.lesson ? " 第" + s.lesson + "课" : "") + (s.part ? " " + s.part : "")) + '</option>').join("");
+    $("courses").innerHTML = (data.courses || []).map((c) => '<option value="' + esc(c.title) + '">').join("");
+  }
+  $("who").addEventListener("change", loadSessions);
+  $("ses").addEventListener("change", () => { const s = sessions[$("ses").value]; if (!s || $("ses").value === "") return;
+    $("course").value = s.course || ""; $("lesson").value = s.lesson || ""; $("part").value = PARTS.includes(s.part) ? s.part : ""; $("day").value = s.day; });
+
+  async function load() {
+    const { data, error } = await Api.select("class_recordings", { order: { column: "created_at" } });
+    if (error || !Array.isArray(data)) { $("list").innerHTML = '<p class="who">没能读到录音列表，请刷新页面。</p>'; return; }
+    rows = data.slice().sort((a, b) => String(b.held_on || "").localeCompare(String(a.held_on || "")) || (b.lesson_no || 0) - (a.lesson_no || 0));
+    $("used").textContent = rows.length ? "共 " + rows.length + " 段，占用 " + mb(rows.reduce((n, r) => n + (Number(r.bytes) || 0), 0)) : "";
+    $("list").innerHTML = rows.length ? rows.map((r) => '<div class="it" data-id="' + esc(r.id) + '"><div><b>' + esc(name(r)) + '</b><small>' +
+      [r.held_on, r.all_students ? "全部学员" : r.cohort || "未指定班级（学员听不到）", mins(r.seconds), r.published ? "" : "已隐藏，学员看不到"].filter(Boolean).map(esc).join(" · ") + '</small></div>' +
+      '<button class="sbtn" type="button" data-do="play">试听</button><button class="sbtn" type="button" data-do="edit">修改</button>' +
+      '<button class="sbtn" type="button" data-do="hide">' + (r.published ? "隐藏" : "恢复显示") + '</button><button class="sbtn" type="button" data-do="del">删除</button></div>').join("")
+      : '<p class="who">还没有录音。</p>';
+  }
+  function reset() { editing = null; $("file").value = ""; $("title").value = ""; $("ses").value = ""; $("course").value = ""; $("lesson").value = ""; $("part").value = ""; $("day").value = "";
+    $("fileWrap").hidden = false; $("cancel").hidden = true; $("ft").textContent = "上传录音"; $("save").textContent = "上传"; }
+  $("cancel").addEventListener("click", () => { reset(); $("msg").className = "msg"; });
+
+  const EXT = { m4a: "audio/mp4", mp3: "audio/mpeg", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg" };
+  const seconds = (blob) => new Promise((ok) => { const a = new Audio(), u = URL.createObjectURL(blob), end = (v) => { URL.revokeObjectURL(u); ok(v); };
+    a.onloadedmetadata = () => end(Number.isFinite(a.duration) ? Math.round(a.duration) : null); a.onerror = () => end(null); a.src = u; });
+
+  /* 在本机把录音压成单声道 32kbps（1 小时约 15MB），录像只取声音。
+     浏览器压不了时，原文件本身是常见音频且不超过 50MB 就直接传。 */
+  async function shrink(file) {
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const original = EXT[ext] && file.size <= LIMIT ? { blob: new Blob([file], { type: EXT[ext] }), ext } : null;
+    let out = null, why = "";
+    try {
+      const M = await import(new URL(A.ROOT + "assets/vendor/mediabunny@1.66.5/mediabunny.min.js", location.origin).href);
+      const input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+      const target = new M.BufferTarget();
+      const conv = await M.Conversion.init({ input, output: new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "in-memory" }), target }),
+        video: { discard: true }, audio: { codec: "aac", numberOfChannels: 1, sampleRate: 44100, bitrate: 32000, forceTranscode: true } });
+      if (!(await input.getPrimaryAudioTrack())) why = "这个文件里没有声音。";
+      else if (conv.isValid) { conv.onProgress = (p) => { $("bar").value = p; }; await conv.execute(); out = { blob: new Blob([target.buffer], { type: "audio/mp4" }), ext: "m4a" }; }
+    } catch (e) { console.warn("[recordings] 压缩失败", e); }
+    if (why) return { error: why };
+    if (out && (!original || out.blob.size < original.blob.size)) return out.blob.size <= LIMIT ? out : { error: "录音太长，压缩后仍超过 50MB。请分成两段上传。" };
+    return original || { error: "这个文件没能处理。请用电脑上的 Chrome 浏览器，或换成 m4a / mp3 文件再试。" };
+  }
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (busy) return;
+    const file = $("file").files[0], w = $("who").value, lesson = $("lesson").value === "" ? null : Number($("lesson").value);
+    if (!editing && !file) return say("请先选择录音文件。", true);
+    if (!$("course").value.trim()) return say("请填写教材名称，或选择是哪一次课。", true);
+    if (lesson !== null && !(Number.isInteger(lesson) && lesson >= 1 && lesson <= 200)) return say("第几课请填 1 到 200 的数字。", true);
+    const row = { all_students: w === "*", cohort: w === "*" ? null : w, course: $("course").value.trim(), lesson_no: lesson,
+      lesson_part: $("part").value, title: $("title").value.trim(), held_on: $("day").value || null };
+    lock(true);
+    try {
+      const tb = A.client.from("class_recordings");
+      if (editing) {
+        const r = await tb.update(row).eq("id", editing).select("id");
+        if (r.error || !r.data || !r.data.length) return say("没有保存成功，请重试。", true);
+        reset(); say("已保存。");
+      } else {
+        $("bar").hidden = false; $("bar").value = 0; say("正在压缩录音，请不要关闭页面…");
+        const a = await shrink(file); if (a.error) return say(a.error, true);
+        row.seconds = await seconds(a.blob); row.bytes = a.blob.size; row.path = crypto.randomUUID() + "." + a.ext;
+        $("bar").removeAttribute("value"); say("正在上传（" + mb(a.blob.size) + "），请不要关闭页面…");
+        const st = A.client.storage.from(BUCKET), up = await st.upload(row.path, a.blob, { contentType: a.blob.type });
+        if (up.error) return say(/exceeded|too large|quota/i.test(up.error.message || "") ? "存储空间不够或文件太大，没有上传成功。" : "没有上传成功，请检查网络后重试。", true);
+        const r = await tb.insert(row).select("id");
+        if (r.error) { await st.remove([row.path]); return say("没有保存成功，请重试。", true); }
+        reset(); say("上传成功，学员现在可以听了。");
+      }
+      await load();
+    } catch (err) { say("网络中断，请刷新页面看是否已经保存。", true); }
+    finally { lock(false); $("bar").hidden = true; }
+  });
+
+  $("list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-do]"); if (!b || busy) return;
+    const box = b.closest("[data-id]"), r = rows.find((x) => x.id === box.dataset.id), st = A.client.storage.from(BUCKET);
+    if (b.dataset.do === "play") {
+      const s = await st.createSignedUrl(r.path, 4 * 3600);
+      if (s.error) return UI.toast("没能打开这段录音", "err");
+      box.querySelector("audio")?.remove(); const au = document.createElement("audio"); au.controls = true; au.src = s.data.signedUrl; box.appendChild(au); au.play().catch(() => {});
+    } else if (b.dataset.do === "edit") {
+      $("who").value = r.all_students ? "*" : r.cohort || $("who").value; loadSessions(); reset(); editing = r.id;
+      $("course").value = r.course; $("lesson").value = r.lesson_no || ""; $("part").value = r.lesson_part; $("day").value = r.held_on || ""; $("title").value = r.title;
+      $("fileWrap").hidden = true; $("cancel").hidden = false; $("ft").textContent = "修改录音资料"; $("save").textContent = "保存"; $("f").scrollIntoView({ block: "start" });
+    } else if (b.dataset.do === "hide") {
+      const u = await A.client.from("class_recordings").update({ published: !r.published }).eq("id", r.id).select("id");
+      if (u.error || !u.data || !u.data.length) return UI.toast("没有保存成功", "err"); await load();
+    } else if (await UI.confirmDialog({ title: "删除录音", text: "「" + name(r) + "」删除后不能恢复，学员也听不到了。", confirmLabel: "删除", danger: true })) {
+      const f = await st.remove([r.path]); if (f.error) return UI.toast("没有删除成功", "err");
+      const d = await A.client.from("class_recordings").delete().eq("id", r.id);
+      if (d.error) return UI.toast("没有删除成功，请再试一次", "err");
+      if (editing === r.id) reset(); await load();
+    }
+  });
+  await Promise.all([loadSessions(), load()]);
+})();
+</script>
+</body>
+</html>

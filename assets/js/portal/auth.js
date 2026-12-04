@@ -77,7 +77,7 @@
     return new Set(ROLE_CATALOG.filter(r=>roles.includes(r.role)).map(r=>r.space)).size;
   }
   function canVisit(path, roles) {
-    if (roles.includes("attendance_clerk")) return path==="portal/attendance/";
+    if (roles.includes("attendance_clerk")) return path==="portal/attendance/"||path==="portal/student/recordings/";
     const allow=PAGE_ROLES[path] || (path.startsWith("portal/admin/") ? ADMIN_ROLES : null);
     return !allow || allow.some(r=>roles.includes(r));
   }

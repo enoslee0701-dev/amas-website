@@ -43,6 +43,10 @@ window.supabase = { createClient: function(){
       var out = { data: r.data, error: r.error || null, status: r.error ? 500 : 200 };
       if (r.delay) return new Promise(function(ok){ setTimeout(function(){ ok(out); }, r.delay); });
       return reply(out); },
+    storage: { from:function(bucket){ var log=function(op,x){ (window.__store = window.__store || []).push(Object.assign({ op: op, bucket: bucket }, x)); };
+      return { createSignedUrl:function(p){ log("sign",{path:p}); var u=S().signedUrl; return reply(u ? { data:{ signedUrl:u }, error:null } : { data:null, error:{ message:"denied" } }); },
+        upload:function(p,b,o){ log("upload",{path:p,size:b.size,type:(o||{}).contentType}); return reply({ data:{ path:p }, error:S().uploadError||null }); },
+        remove:function(p){ log("remove",{paths:p}); return reply({ data:[], error:null }); } }; } },
     functions: { invoke:function(){ return reply({ data: null, error: null }); } }
   }; } };`;
 

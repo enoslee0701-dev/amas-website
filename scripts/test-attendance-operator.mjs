@@ -21,7 +21,7 @@ try{
  await h.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await h.open('portal/',scen());await sleep(250);
  h.ok('A1 single role lands directly on attendance',await h.ev(`location.pathname.endsWith('/portal/attendance/')&&!!document.querySelector('#roster')`));
- h.ok('A2 no links leave the attendance page',await h.ev(`[...document.querySelectorAll('a')].every(a=>a.getAttribute('href').startsWith('?day='))&&!document.querySelector('.portal-shell')`));
+ h.ok('A2 only own class recordings are linked from the attendance page',await h.ev(`[...document.querySelectorAll('a')].every(a=>a.getAttribute('href').startsWith('?day=')||a.getAttribute('href')==='../student/recordings/')&&!document.querySelector('.portal-shell')`));
  h.ok('A3 no academic or financial features',!(await h.txt()).match(/学籍管理|费用管理|作业|成绩|报名收件箱|切换空间/));
  h.ok('A4 header shows finished and current textbook',(await h.txt()).includes('已完成 《新信徒教材》')&&(await h.txt()).includes('正在进行《确信生活》，上到 第7课 · 完整授课'));
  h.ok('A5 new day: current textbook preselected, next lesson suggested, all unmarked',await h.ev(`document.querySelector('#course').value==='确信生活'&&document.querySelector('#lesson').value==='8'&&document.querySelector('#part').value===''&&document.querySelector('#summary').textContent.includes('未登记 3')&&document.querySelector('#save').disabled`));

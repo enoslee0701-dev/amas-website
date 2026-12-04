@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>课程录音 | AMAS</title>
+<link rel="icon" href="../../../assets/img/favicon.png">
+<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040834">
+<style>
+.rc-course{margin:0 0 16px}.rc-course h2{font-size:17px;margin:0 0 8px}
+.rc{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.rc:focus-visible{outline:3px solid rgba(23,63,112,.35)}
+.rc.on{border-color:var(--navy2);background:#eef3f9}
+.rc .pl{flex:none;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px}
+.rc b{display:block;color:var(--navy)}.rc small{color:var(--muted);font-size:13px}
+.rc .st{margin-left:auto;flex:none;font-size:12.5px;color:var(--ok);text-align:right}
+#player{position:sticky;bottom:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -4px 18px rgba(16,40,72,.12);padding:12px 14px;margin-top:16px}
+#player audio{width:100%;display:block;margin:8px 0}
+#player .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#player button,#player select{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<script src="../../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
+<script src="../../../assets/js/supabase-config.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/auth.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/api.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/ui.js?v=202612040834"></script>
+<script src="../../../assets/js/portal/shell.js?v=202612040834"></script>
+<script>
+/* 课程录音复习：录音在私有存储里，每次播放取一个限时地址；没有公开链接。
+   能听哪些由数据库按学籍与班级决定（my_recordings / 存储策略），这里只负责显示。 */
+(async function(){
+  const A = window.AmasAuth, Api = window.AmasApi, UI = window.AmasUI, esc = UI.esc;
+  const mounted = await window.AmasShell.mount({ space: "student", title: "学员中心", allow: ["student", "attendance_clerk"] });
+  if (!mounted) return;
+  const { main, ctx } = mounted;
+  UI.loading(main, 4);
+  const { data: rows, error } = await Api.rpc("my_recordings");
+  if (error || !Array.isArray(rows))
+    return UI.error(main, { message: "这一次没能读到课程录音，请稍后重试。", onRetry: () => location.reload() });
+
+  const back = ctx.roles.includes("attendance_clerk") ? '<a class="link" href="' + A.ROOT + 'portal/attendance/">← 返回考勤</a>' : "";
+  const head = back + '<h1>课程录音</h1><p class="lead">上过的课可以在这里反复听，下次打开会从上次停下的地方继续。录音只供本院学员学习使用，请不要外传。</p>';
+  if (!rows.length) { main.innerHTML = head + UI.box("🎧", "还没有录音", "老师上传你们班的课程录音后，会显示在这里。"); return; }
+
+  // 收听进度只记在本机，按账号分开
+  const sess = await A.getSession();
+  const KEY = "amas-rec-" + (sess && sess.user ? sess.user.id : "");
+  let pos = {}; try { pos = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  const savePos = () => { try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {} };
+  const clock = (s) => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
+  const name = (r) => [r.lesson ? "第" + r.lesson + "课" : "", r.part, r.title].filter(Boolean).join(" · ") || "课程录音";
+  const state = (r) => { const p = pos[r.id]; return !p ? "" : p.done ? "✓ 已听完" : p.t > 5 ? "听到 " + clock(p.t) : ""; };
+
+  // 最近上课的教材排在最前；教材内按课次
+  const groups = new Map();
+  rows.forEach((r) => { if (!groups.has(r.course)) groups.set(r.course, []); groups.get(r.course).push(r); });
+  const latest = (l) => l.reduce((m, r) => (r.day || "") > m ? r.day : m, "");
+  const list = [...groups].sort((a, b) => latest(b[1]).localeCompare(latest(a[1])));
+  list.forEach(([, l]) => l.sort((a, b) => (a.lesson || 999) - (b.lesson || 999) || String(a.part).localeCompare(String(b.part), "zh") || String(a.day).localeCompare(String(b.day))));
+  const order = list.flatMap(([, l]) => l);
+
+  main.innerHTML = head + list.map(([c, l]) => '<section class="rc-course"><h2>《' + esc(c) + '》</h2>' + l.map((r) =>
+    '<button type="button" class="rc" data-id="' + esc(r.id) + '"><span class="pl" aria-hidden="true">▶</span><span><b>' + esc(name(r)) + '</b><small>' +
+    [r.day ? esc(r.day) : "", r.seconds ? clock(r.seconds) : ""].filter(Boolean).join(" · ") + '</small></span><span class="st">' + state(r) + '</span></button>').join("") + '</section>').join("") +
+    '<div id="player" hidden><b id="now"></b><div id="pmsg" class="who" role="status"></div><audio id="au" controls controlsList="nodownload" preload="metadata"></audio>' +
+    '<div class="ctl"><button type="button" data-skip="-15">退 15 秒</button><button type="button" data-skip="15">进 15 秒</button>' +
+    '<label>速度 <select id="rate"><option value="0.75">0.75 倍</option><option value="1" selected>正常</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select></label>' +
+    '<button type="button" id="next">下一课</button></div></div>';
+
+  const au = document.getElementById("au"), msg = document.getElementById("pmsg");
+  let cur = null, gen = 0, retried = false, lastSave = 0;
+  const btn = (r) => main.querySelector('[data-id="' + r.id + '"]');
+  async function play(r, at) {
+    const g = ++gen; keep(); cur = null; au.pause();
+    main.querySelectorAll(".rc").forEach((b) => b.classList.toggle("on", b === btn(r)));
+    document.getElementById("player").hidden = false;
+    document.getElementById("now").textContent = "《" + r.course + "》" + name(r);
+    document.getElementById("next").hidden = order.indexOf(r) === order.length - 1;
+    msg.textContent = "正在打开…";
+    let res; try { res = await A.client.storage.from("class-recordings").createSignedUrl(r.path, 4 * 3600); } catch (e) { res = { error: e }; }
+    if (g !== gen) return;
+    if (!res || res.error || !res.data || !res.data.signedUrl) { msg.textContent = "没能打开这段录音，请再点一次。"; return; }
+    cur = r;
+    const p = pos[r.id], t = at != null ? at : (p && !p.done ? p.t : 0);
+    au.onloadedmetadata = () => { if (t > 5) au.currentTime = t; au.playbackRate = Number(document.getElementById("rate").value); };
+    au.src = res.data.signedUrl; msg.textContent = t > 5 ? "从上次的 " + clock(t) + " 继续" : "";
+    au.play().catch(() => {});   // 浏览器不让自动播放时，学员自己点播放键
+  }
+  function keep() {
+    if (!cur || !au.currentTime) return;
+    const done = au.ended || (pos[cur.id] && pos[cur.id].done && au.currentTime < 5);
+    pos[cur.id] = { t: Math.floor(au.currentTime), done: !!done }; savePos();
+    btn(cur).querySelector(".st").textContent = state(cur);
+  }
+  au.addEventListener("timeupdate", () => { if (Date.now() - lastSave > 5000) { lastSave = Date.now(); keep(); } });
+  au.addEventListener("playing", () => { retried = false; msg.textContent = ""; });
+  au.addEventListener("pause", keep); au.addEventListener("ended", keep); window.addEventListener("pagehide", keep);
+  // 播放地址到期或网络中断：换一个新地址，从原处接着放；再失败才提示
+  au.addEventListener("error", () => { if (!cur) return; const r = cur, t = au.currentTime;
+    if (!retried) { retried = true; play(r, t || undefined); } else { retried = false; msg.textContent = "播放中断，请检查网络后再点一次这一课。"; } });
+  main.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]"), k = e.target.closest("[data-skip]");
+    if (b) { const r = order.find((x) => x.id === b.dataset.id); if (r === cur) { au.paused ? au.play().catch(() => {}) : au.pause(); } else { retried = false; play(r); } }
+    if (k) au.currentTime = Math.max(0, au.currentTime + Number(k.dataset.skip));
+    if (e.target.id === "next" && cur) { retried = false; play(order[order.indexOf(cur) + 1]); }
+  });
+  document.getElementById("rate").addEventListener("change", (e) => { au.playbackRate = Number(e.target.value); });
+})();
+</script>
+</body>
+</html>

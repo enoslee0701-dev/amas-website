@@ -35,6 +35,7 @@
     student: [
       { href: "portal/student/", icon: "home", label: "首页" },
       { href: "portal/student/classes/", icon: "calendar", label: "我的课程" },
+      { href: "portal/student/recordings/", icon: "headset", label: "课程录音" },
       { href: "portal/student/records/", icon: "chart", label: "成绩与进度" },
       { href: "portal/student/courses/", icon: "book", label: "课程目录" },
       { href: "portal/student/profile/", icon: "user", label: "我的资料" },
@@ -51,6 +52,7 @@
       { href: "portal/admin/", icon: "home", label: "总览" },
       { href: "portal/admin/inbox/", icon: "inbox", label: "报名收件箱" },
       { href: "portal/admin/board/", icon: "message", label: "公告与课堂" },
+      { href: "portal/admin/recordings/", icon: "headset", label: "课程录音" },
       { href: "portal/admin/finance/", icon: "bars", label: "费用管理" },
       { href: "portal/admin/admissions/", icon: "usercheck", label: "招生审核" },
       { href: "portal/admin/students/", icon: "cap", label: "学籍管理" },

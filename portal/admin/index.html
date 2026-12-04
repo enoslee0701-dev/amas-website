@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>管理后台 | AMAS</title>
 <link rel="icon" href="../../assets/img/favicon.png">
-<link rel="stylesheet" href="../../assets/css/portal.css?v=202612040822">
+<link rel="stylesheet" href="../../assets/css/portal.css?v=202612040834">
 <style>
 table.list{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 .list th,.list td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
@@ -93,6 +93,7 @@ table.list{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
     <div class="hub">
       <a href="attendance/"><b>考勤与补课</b><span>逐课考勤、缺课汇总、补课登记</span></a>
       <a href="inbox/"><b>报名收件箱</b><span id="hubInbox">官网报名表与留言</span></a>
+      <a href="recordings/"><b>课程录音</b><span>上传上课录音，学员登录后回听</span></a>
       <a href="board/"><b>公告与课堂</b><span>通知公告、线上课堂入口、开学导言</span></a>
       <a href="finance/"><b>费用管理</b><span>应收、已收、欠款明细</span></a>
       <a href="admissions/"><b>招生审核</b><span>审核入学申请</span></a>
@@ -140,10 +141,10 @@ table.list{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 </div>
 
 <script src="../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
-<script src="../../assets/js/supabase-config.js?v=202612040822"></script>
-<script src="../../assets/js/portal/auth.js?v=202612040822"></script>
-<script src="../../assets/js/portal/ui.js?v=202612040822"></script>
-<script src="../../assets/js/portal/shell.js?v=202612040822"></script>
+<script src="../../assets/js/supabase-config.js?v=202612040834"></script>
+<script src="../../assets/js/portal/auth.js?v=202612040834"></script>
+<script src="../../assets/js/portal/ui.js?v=202612040834"></script>
+<script src="../../assets/js/portal/shell.js?v=202612040834"></script>
 <script>
 (async function(){
   const A = window.AmasAuth;
