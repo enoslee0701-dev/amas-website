@@ -6,22 +6,22 @@
 <meta name="robots" content="noindex">
 <title>入学申请表 | AMAS</title>
 <link rel="icon" href="../../../../assets/img/favicon.png">
-<link rel="stylesheet" href="../../../../assets/css/portal.css?v=202611301235">
+<link rel="stylesheet" href="../../../../assets/css/portal.css?v=202612040822">
 <style>
 .af-acts{position:sticky;bottom:0;background:var(--wash,#f7f5ef);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
 <script src="../../../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
-<script src="../../../../assets/js/supabase-config.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/auth.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/api.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/ui.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/shell.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/sis.js?v=202611301235"></script>
-<script src="../../../../assets/js/portal/school-form.js?v=202611301235"></script>
+<script src="../../../../assets/js/supabase-config.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/auth.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/api.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/ui.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/shell.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/sis.js?v=202612040822"></script>
+<script src="../../../../assets/js/portal/school-form.js?v=202612040822"></script>
 <script>
-/* 总校《神学校入学申请表》（Enos 2026-10-26 提供的 Word 表格）的网页版。
+/* 总校《入学申请表》的网页版，版面就是 Enos 2026-12-04 指定的 PDF 原表。
    第一次打开时按官网报名资料预填；教务补填后「保存」写进 submissions.school_form（0038），
    之后以保存的内容为准。「打印」按 A4 排版，可直接打印或存成 PDF 递交总校。 */
 (async function(){
@@ -47,7 +47,7 @@
   main.innerHTML =
     '<p class="no-print"><a class="link" href="' + back + '">← 返回报名收件箱</a></p>' +
     '<div class="msg info show no-print">' + (saved ? "这是已保存的申请表。" : "已按官网报名资料预填，空白处请补填后点「保存」。") +
-      ' 点格子即可修改；打印时可选「另存为 PDF」递交总校。</div>' +
+      ' 点格子即可修改；打印时可选「另存为 PDF」递交总校（两页 A4，与总校原表一样）。</div>' +
     '<div class="msg err" id="err" role="alert" tabindex="-1"></div>' +
     F.html(V, { editable: true }) +
     '<div class="af-acts no-print"><button class="btn" id="save" style="width:auto;padding:0 22px">保存</button>' +
@@ -64,19 +64,14 @@
   }));
   window.addEventListener("beforeunload", (ev) => { if (dirty) { ev.preventDefault(); ev.returnValue = ""; } });
 
-  function collect(){
-    const f = {};
-    main.querySelectorAll(".v").forEach(x => { const t = x.innerText.replace(/\n+$/, ""); if (t.trim()) f[x.dataset.k] = t; });
-    main.querySelectorAll('.ck[aria-pressed="true"]').forEach(b => { f[b.dataset.ck] = b.dataset.v; });
-    return f;
-  }
+  F.mount(main);
 
   main.querySelector("#save").addEventListener("click", async () => {
     if (busy) return;
     errBox.classList.remove("show");
     busy = true; st.textContent = "正在保存…";
     try {
-      const { data, error: e2 } = await Api.update("submissions", { id: r.id }, { school_form: collect() });
+      const { data, error: e2 } = await Api.update("submissions", { id: r.id }, { school_form: F.collect(main) });
       if (e2 || !Array.isArray(data) || !data.length) {
         st.textContent = "";
         errBox.textContent = "这一次没有保存成功，修改还在页面上，请再点一次「保存」。"; errBox.classList.add("show"); errBox.focus();

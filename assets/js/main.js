@@ -35,8 +35,8 @@ const CONFIG = {
     "curriculum": { zh:"assets/files/AMAS-BTh-curriculum.pdf", en:"assets/files/AMAS-BTh-curriculum-en.pdf", ko:"assets/files/AMAS-BTh-curriculum-ko.pdf", th:"assets/files/AMAS-BTh-curriculum-th.pdf" }
   },
 
-  /* Word 版入学申请表（按语言分发） */
-  applicationForm: { zh:"assets/files/AMAS-application-form.docx", en:"assets/files/AMAS-application-form-en.docx", ko:"assets/files/AMAS-application-form-ko.docx", th:"assets/files/AMAS-application-form-th.docx" },
+  /* 入学申请表：中文是总校统一的 PDF 原表（Enos 2026-12-04），其他语言仍是 Word 译本 */
+  applicationForm: { zh:"assets/files/AMAS-application-form.pdf", en:"assets/files/AMAS-application-form-en.docx", ko:"assets/files/AMAS-application-form-ko.docx", th:"assets/files/AMAS-application-form-th.docx" },
 
   /* 联系方式：填了才会显示在「联系我们」里，留空的不会出现空行。 */
   contact: {
@@ -106,7 +106,7 @@ const i18n = {
   "chat.greeting":"平安！我是亚洲宣教神学院（AMAS）招生咨询助手，可以回答报名、学费、课程等问题；也可以直接给招生同工留言。想了解什么？","chat.timeout":"这次没等到回应，可能是网络较慢。你的问题已经放回输入框，可以再试一次；也可以直接留言给招生同工。","chat.retry":"重试","chat.fallback":"这个问题我暂时没有确切答案，建议留言给招生同工，他们会尽快回复你。",
   "chat.chips.apply":"如何报名？","chat.chips.tuition":"学费多少？","chat.chips.courses":"有哪些课程？","chat.chips.mode":"怎么上课？","chat.chips.leave":"给招生老师留言",
   "chat.chips.human":"人工客服","chat.human.intro":"好的，你可以通过以下方式直接联系招生同工（一般当天回复）：","chat.human.wechat":"微信 {id} · 点击复制","chat.human.line":"Line {id} · 点击复制","chat.human.note":"添加好友时请注明「AMAS 咨询」。如果暂时联系不上，也可以在这里留言，同工会主动联系你。",
-  "chat.kb.apply":"点击「申请入学」填写在线申请（约 3 分钟），提交后招生同工会主动联系你说明后续步骤；也可以在资源中心下载完整版 Word 申请表。",
+  "chat.kb.apply":"点击「申请入学」填写在线申请（约 3 分钟），提交后招生同工会主动联系你说明后续步骤；也可以在资源中心下载总校统一的入学申请表（PDF）。",
   "chat.kb.tuition":"学费采用按科修读、按科缴费的方式，具体金额请亲自向招生同工咨询；经济上有困难的学员可说明情况，申请学费减免、分期或其他学习支持。","chat.kb.tuitionBtn":"查看学费与支持",
   "chat.kb.courses":"神学学士 B.Th 课程：必修 35 门（96 学分），涵盖实践神学、圣经神学、系统神学、历史神学与语言；另有选修 13 门、实践训练 11 项（由学校检查认定）。学分制、按科修读，毕业 100 学分。硕士与博士课程方案暂不对外公布，如需了解请联系招生同工。","chat.kb.coursesBtn":"浏览课程",
   "chat.kb.programs":"学位课程采用学分制、按科修读：神学学士（B.Th，毕业 100 学分）、教牧学研究硕士（G.Dip）、道学硕士（M.Div）与教牧学博士（D.Min）。2026 届 B.Th 已于 10 月开课，现阶段仍在招生。硕士与博士的学分方案暂不公布；证书与装备课程暂不开放报名，如有需要请直接联系招生同工。","chat.kb.programsBtn":"查看培养项目",
@@ -175,7 +175,7 @@ const i18n = {
   "tuition.pr.title":"学费原则","tuition.pr.0":"课程费用按科计算，具体金额请亲自咨询招生同工","tuition.pr.1":"按科缴费，不要求一次缴清全年费用","tuition.pr.2":"经济困难者可申请个别评估与学习支持","tuition.pr.3":"学校不会单纯因为经济困难而拒绝一个认真寻求装备的学员","tuition.pr.4":"具体减免、分期及支持方式由学校个别沟通决定",
   "life.title":"学习不是孤立发生的。","life.desc":"课堂、门训、小组、教会服事与真实生活共同构成神学教育。","life.items.0.title":"导师同行","life.items.0.body":"课程之外，重视生命陪伴与方向辨识。","life.items.0.p0":"定期的一对一生命陪伴与代祷","life.items.0.p1":"学习方向与服事召命的辨识","life.items.0.p2":"与资深牧者同行的属灵网络","life.items.1.title":"小组学习","life.items.1.body":"透过讨论、案例与彼此回应深化学习。","life.items.1.p0":"固定学习小组，彼此守望同行","life.items.1.p1":"课程讨论、案例分享与彼此回应","life.items.1.p2":"跨地区学员的线上团契生活","life.items.2.title":"实践服事","life.items.2.body":"把所学带入教会、家庭、职场与宣教现场。","life.items.2.p0":"与本地教会配搭的服事岗位","life.items.2.p1":"传道、门训、探访等实践安排","life.items.2.p2":"清迈线下密集训练与实践周","life.items.3.title":"敬拜与灵修","life.items.3.body":"在敬拜与祷告中扎根，生命先于事奉。","life.items.3.p0":"规律的灵修与祷告操练","life.items.3.p1":"参与崇拜聚会与礼拜服事","life.items.3.p2":"在群体中培养敬虔与品格",
   "life.rhythm.title":"每周学习节奏","life.rhythm.0":"线上课程与阅读作业","life.rhythm.1":"小组讨论与彼此回应","life.rhythm.2":"门训与导师时间","life.rhythm.3":"教会服事与生活实践",
-  "resources.title":"资源中心","resources.searchLabel":"搜索资源","resources.searchPlaceholder":"搜索资源…","resources.count":"找到 {n} 项资源","resources.items.0":"新生入学手册","resources.items.1":"B.Th 课程目录","resources.items.2":"学费与学习支持","resources.items.3":"在线申请（快速通道）","resources.items.4":"入学申请表（完整版 Word）","resources.items.5":"上传已填写的申请表","actions.upload":"上传 ↑","upload.name":"姓名","upload.contact":"联系方式（邮箱 / 微信 / 电话）","upload.file":"选择已填写的申请表（Word 或 PDF）","upload.submit":"上传并提交","upload.note":"资料将直接发送至招生同工邮箱；提交后会在新页面显示确认。","upload.hint":"支持 Word 或 PDF，单个文件不超过 {max}。","upload.badType":"这个文件格式不支持。请上传 {types} 格式的申请表；你填的内容已保留。","upload.tooBig":"文件 {size} 超过了 {max} 的上限。请压缩后再传，或直接联系招生同工；你填的内容已保留。","upload.popupBlocked":"浏览器拦截了确认页面。请允许本站弹出窗口后再点一次「上传并提交」；你填的内容已保留。","upload.pending":"表单已交给上传通道，本页无法确认是否送达。请到新打开的确认页核实结果；若没有出现确认页，或页面上没有成功字样，请返回这里重试，或直接联系招生同工。你填的内容已保留。",
+  "resources.title":"资源中心","resources.searchLabel":"搜索资源","resources.searchPlaceholder":"搜索资源…","resources.count":"找到 {n} 项资源","resources.items.0":"新生入学手册","resources.items.1":"B.Th 课程目录","resources.items.2":"学费与学习支持","resources.items.3":"在线申请（快速通道）","resources.items.4":"入学申请表（总校统一 PDF）","resources.items.5":"上传已填写的申请表","actions.upload":"上传 ↑","upload.name":"姓名","upload.contact":"联系方式（邮箱 / 微信 / 电话）","upload.file":"选择已填写的申请表（Word 或 PDF）","upload.submit":"上传并提交","upload.note":"资料将直接发送至招生同工邮箱；提交后会在新页面显示确认。","upload.hint":"支持 Word 或 PDF，单个文件不超过 {max}。","upload.badType":"这个文件格式不支持。请上传 {types} 格式的申请表；你填的内容已保留。","upload.tooBig":"文件 {size} 超过了 {max} 的上限。请压缩后再传，或直接联系招生同工；你填的内容已保留。","upload.popupBlocked":"浏览器拦截了确认页面。请允许本站弹出窗口后再点一次「上传并提交」；你填的内容已保留。","upload.pending":"表单已交给上传通道，本页无法确认是否送达。请到新打开的确认页核实结果；若没有出现确认页，或页面上没有成功字样，请返回这里重试，或直接联系招生同工。你填的内容已保留。",
   "courses.filters.history":"历史与文化","training.0":"通读圣经训练（3 次） · 1 学分","training.1":"背诵圣经训练 · 1 学分","training.2":"家庭礼拜训练 · 1 学分","training.3":"人际关系训练 · 1 学分","training.4":"奉献训练 · 1 学分","training.title":"实践训练（11 项）","training.note":"以下 11 项实践训练由学校检查认定，学分计入毕业学分。","verse.courses":"“你当竭力在神面前得蒙喜悦，作无愧的工人，按着正意分解真理的道。”","verse.coursesRef":"— 提摩太后书 2:15","verse.adm":"“来跟从我，我要叫你们得人如得鱼一样。”","verse.admRef":"— 马太福音 4:19","verse.life":"“铁磨铁，磨出刃来；朋友相感也是如此。”","verse.lifeRef":"— 箴言 27:17","verse.digital":"“你的话是我脚前的灯，是我路上的光。”","verse.digitalRef":"— 诗篇 119:105","verse.res":"“圣经都是神所默示的，于教训、督责、使人归正、教导人学义都是有益的。”","verse.resRef":"— 提摩太后书 3:16",
   "footer.desc":"植根圣经、扎根祷告，装备走向亚洲禾场的工人。清迈分院与线上课堂，共同服务华人教会与跨文化宣教。","footer.c1":"学院","footer.c2":"学习","footer.c3":"开始",
   "faq.title":"常见问题","faq.items.0.q":"没有神学背景可以申请吗？","faq.items.0.a":"可以。我们更看重持续学习、遵守学习纪律与认真接受装备的意愿。","faq.items.1.q":"课程全部线上吗？","faq.items.1.a":"以灵活学习为原则，包含线上课程，同时鼓励参与清迈线下门训、实践与群体学习。","faq.items.2.q":"完成后由谁建立学籍和颁发学位？","faq.items.2.a":"学籍由 AMAS 总校审核建立，并按学校正式制度完成毕业与学位流程。","faq.items.3.q":"如何开始申请？","faq.items.3.a":"点击“申请入学”，填写基础资料与学习动机，之后由招生同工联络并说明下一步。",
@@ -551,7 +551,10 @@ function applyLanguage(lang, preserveInFlight){
   if(appModal?.classList.contains("open") && appStep === 3) buildReview();
   if(typeof refreshLangMenu === "function") refreshLangMenu();
   const fd = $("#formDl");
-  if(fd && CONFIG.applicationForm) fd.href = CONFIG.applicationForm[currentLang] || CONFIG.applicationForm.zh;
+  if(fd && CONFIG.applicationForm){
+    fd.href = CONFIG.applicationForm[currentLang] || CONFIG.applicationForm.zh;
+    const tag = fd.closest(".resource-row")?.querySelector("span"); if(tag) tag.textContent = /\.pdf$/.test(fd.getAttribute("href")) ? "PDF" : "DOCX";
+  }
   if(typeof refreshCountdown === "function") refreshCountdown();
   applyCourseVisibility();
   announceResourceCount();

@@ -156,7 +156,8 @@ try {
   // ════ A 正常交付：拿到的文件与标签一致且能打开 ════
   console.log("\n=== A 三条路径 × 四语言：真实点击后落盘文件的字节格式 ===");
   for (const lang of LANGS) {
-    for (const [name, sel, want] of PATHS) {
+    for (const [name, sel, w0] of PATHS) {
+      const want = sel === "#formDl" && lang === "zh" ? "PDF" : w0;   // 中文是总校统一 PDF 原表，其他语言是 Word 译本
       clearDL();
       await open(lang);
       await cdp.clickReal(sel);

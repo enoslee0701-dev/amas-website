@@ -127,25 +127,25 @@ try {
   await open("portal/admin/inbox/form/?id=3", fscen(FROW));
   const fv = (k) => ev(`(document.querySelector('[data-k="${k}"]') || {}).innerText`);
   const pressed = () => ev(`[...document.querySelectorAll('.ck[aria-pressed="true"]')].map(b => b.dataset.ck + "=" + b.dataset.v).join("|")`);
-  ok("F1 表头与总校表格一致", (await txt()).includes("神学校入学申请表") && (await txt()).includes("自我介绍及信仰见证") && (await txt()).includes("家庭状况"));
-  ok("F2 按报名资料预填", (await fv("name_zh")) === "陈恩典" && (await fv("name_en")) === "Grace" && (await fv("mobile")) === "+86 138 0000 0000" &&
+  ok("F1 版面就是总校 PDF 原表的两页", await ev(`(()=>{const i=[...document.querySelectorAll(".af-sheet img")];return i.length===2&&i.every(x=>x.complete&&x.naturalWidth>1500&&/hq-form-[12]\\.jpg/.test(x.src));})()`));
+  ok("F2 按报名资料预填", (await fv("name_zh")) === "陈恩典" && (await fv("name_en")) === "Grace" && (await fv("contact")).includes("+86 138 0000 0000") && (await fv("center")) === "泰国清迈分院" && (await fv("program")) === "神学学士 B.Th" && (await fv("year")) === "2026（11月班）" &&
      (await fv("edu0_school")) === "清迈大学" && (await fv("edu0_degree")) === "本科" && (await fv("work0_title")) === "司琴" &&
-     (await fv("apply_date")) === "2026-10-20" && (await fv("testimony")) === "蒙召服事" && (await fv("referrer")) === "李牧师");
+     (await fv("apply_date")) === "2026-10-20" && (await fv("testimony")) === "蒙召服事" && (await fv("ref_name")) === "李牧师" && (await fv("signature")) === "陈恩典");
   ok("F3 国籍 C 写成中国", (await fv("nationality")) === "中国");
-  ok("F4 勾选项预填：课程、性别、语言、教会种类", (await pressed()) === "course=大学（B.TH）|gender=女|language=普通话|church_type=家庭", await pressed());
-  await ev(`document.querySelector('[data-k="health"]').innerText = "良好"; document.querySelector('[data-k="health"]').dispatchEvent(new Event("input")); true`);
+  ok("F4 勾选项预填：授课语言、性别；宗派按教会种类", (await pressed()).startsWith("language=中文|gender=女") && (await fv("denomination")) === "家庭教会", await pressed());
+  await ev(`document.querySelector('[data-k="ref_title"]').innerText = "牧师"; document.querySelector('[data-k="address"]').innerText = ""; document.querySelector('[data-k="ref_title"]').dispatchEvent(new Event("input")); true`);
   await click('.ck[data-ck="gender"][data-v="男"]');
   await ev(`window.__SCEN.tables["submissions:update"] = { data: [{ id: 3 }] }; true`);
   await click("#save"); await sleep(400);
   let fu = (await upd()).pop();
-  ok("F5 保存只写 school_form，包含补填与改动", fu && Object.keys(fu.patch).join() === "school_form" && fu.patch.school_form.health === "良好" &&
-     fu.patch.school_form.gender === "男" && fu.patch.school_form.name_zh === "陈恩典" && !("vision" in fu.patch.school_form));
+  ok("F5 保存只写 school_form，包含补填与改动", fu && Object.keys(fu.patch).join() === "school_form" && fu.patch.school_form.ref_title === "牧师" &&
+     fu.patch.school_form.gender === "男" && fu.patch.school_form.name_zh === "陈恩典" && fu.patch.school_form.address === "");
   ok("F6 保存后提示已保存", (await txt()).includes("已保存"));
   await ev(`window.__SCEN.tables["submissions:update"] = { data: [] }; true`);
   await click("#save"); await sleep(400);
   ok("F7 没存成如实说", (await txt()).includes("没有保存成功"));
-  await open("portal/admin/inbox/form/?id=3", fscen(Object.assign({}, FROW, { school_form: { name_zh: "陈恩典", health: "良好", gender: "男" } })));
-  ok("F8 已保存的以保存内容为准，不再用报名资料补", (await fv("health")) === "良好" && (await pressed()).includes("gender=男") && (await fv("name_en")) === "Grace");
+  await open("portal/admin/inbox/form/?id=3", fscen(Object.assign({}, FROW, { school_form: { name_zh: "陈恩典", ref_title: "牧师", address: "", gender: "男" } })));
+  ok("F8 已保存的以保存内容为准，清空的格子不会被报名资料补回", (await fv("ref_title")) === "牧师" && (await fv("address")).trim() === "" && (await pressed()).includes("gender=男") && (await fv("name_en")) === "Grace");
   await ev(`window.__printed = 0; window.print = function(){ window.__printed++; }; true`);
   await click("#print");
   ok("F9 打印按钮调用浏览器打印", (await ev("window.__printed")) === 1);
@@ -165,28 +165,28 @@ try {
 
   // 官网新表（与总校表同栏位名）原样带入
   const NROW = Object.assign({}, FROW, { school_form: {}, data: Object.assign({}, FROW.data, { program: "missionary", eduLevel: "master",
-    phone_fixed: "053-111111", health: "良好", vision: "回乡宣教", fam0_rel: "配偶", fam0_name: "王弟兄",
+    work0_start: "2018-03", fam0_rel: "配偶", fam0_name: "王弟兄",
     edu0_school: "神学院", edu1_school: "清迈大学", work0_org: "恩典堂", work0_title: "传道" }) });
   await open("portal/admin/inbox/form/?id=3", fscen(NROW));
-  ok("F14 官网新栏位直接带入申请表", (await fv("phone_fixed")) === "053-111111" && (await fv("health")) === "良好" && (await fv("vision")) === "回乡宣教" &&
-     (await fv("fam0_name")) === "王弟兄" && (await fv("edu1_school")) === "清迈大学" && (await fv("edu0_degree")) === "硕士及以上" &&
-     (await fv("work0_title")) === "传道" && (await pressed()).startsWith("course=宣教士训练"));
+  ok("F14 官网新栏位直接带入申请表", (await fv("work0_y1")) === "2018" && (await fv("work0_m1")) === "03" &&
+     (await fv("fam0_name")) === "王弟兄（配偶）" && (await fv("edu1_school")) === "清迈大学" && (await fv("edu0_degree")) === "硕士及以上" &&
+     (await fv("work0_title")) === "传道" && (await fv("program")) === "宣教士训练");
 
   // 全班申请表一次打印
   console.log("\n=== B 全班申请表 ===");
-  const BROWS = [Object.assign({}, FROW, { id: 21, school_form: { name_zh: "已保存者", health: "良好" } }),
+  const BROWS = [Object.assign({}, FROW, { id: 21, school_form: { name_zh: "已保存者", ref_title: "牧师" } }),
                  Object.assign({}, NROW, { id: 22, name: "预填者" })];
   await open("portal/admin/inbox/forms/?cohort=" + encodeURIComponent("10月班"), fscen(BROWS));
   const bt = await ev(`document.body.innerText`);
-  ok("B1 一人一页，份数对", (await ev(`document.querySelectorAll(".af-page").length`)) === 2 && bt.includes("共 2 份"));
-  ok("B2 已保存的用保存的，没保存的按报名资料预填，并提示", (await ev(`document.querySelector('[data-id="21"] [data-k="health"]').innerText`)) === "良好" &&
-     (await ev(`document.querySelector('[data-id="22"] [data-k="phone_fixed"]').innerText`)) === "053-111111" && bt.includes("其中 1 份还没"));
+  ok("B1 一人一份（两页），份数对", (await ev(`document.querySelectorAll(".af-page").length`)) === 2 && bt.includes("共 2 份"));
+  ok("B2 已保存的用保存的，没保存的按报名资料预填，并提示", (await ev(`document.querySelector('[data-id="21"] [data-k="ref_title"]').innerText`)) === "牧师" &&
+     (await ev(`document.querySelector('[data-id="22"] [data-k="edu1_school"]').innerText`)) === "清迈大学" && bt.includes("其中 1 份还没"));
   ok("B3 批量页只读（没有可编辑格子）", (await ev(`document.querySelectorAll('[contenteditable]').length`)) === 0);
   await ev(`window.__printed = 0; window.print = function(){ window.__printed++; }; true`);
   await click("#print");
   ok("B4 打印按钮调用浏览器打印", (await ev("window.__printed")) === 1);
   await send("Emulation.setEmulatedMedia", { media: "print" });
-  ok("B5 打印时每份分页、隐藏导航与按钮", (await ev(`getComputedStyle(document.querySelector(".af-page")).breakAfter`)) === "page" &&
+  ok("B5 打印时每份分页、隐藏导航与按钮", (await ev(`getComputedStyle(document.querySelector(".af-sheet")).breakAfter`)) === "page" &&
      (await ev(`["nav.pn","header.ph",".no-print"].every(s => { const e = document.querySelector(s); return !e || getComputedStyle(e).display === "none"; })`)));
   await send("Emulation.setEmulatedMedia", { media: "" });
   await open("portal/admin/inbox/forms/", fscen([]));
