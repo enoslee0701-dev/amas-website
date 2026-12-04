@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>课程录音管理 | AMAS</title>
 <link rel="icon" href="../../../assets/img/favicon.png">
-<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040834">
+<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040905">
 <style>
 .rf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .rf label,.filebox{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}.rf .wide{grid-column:1/-1}
@@ -21,17 +21,17 @@ progress{width:100%;height:12px;margin-top:10px}
 </head>
 <body>
 <script src="../../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
-<script src="../../../assets/js/supabase-config.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/auth.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/api.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/ui.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/shell.js?v=202612040834"></script>
+<script src="../../../assets/js/supabase-config.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/auth.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/api.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/ui.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/shell.js?v=202612040905"></script>
 <script>
 (async function(){
   const A = window.AmasAuth, Api = window.AmasApi, UI = window.AmasUI, esc = UI.esc;
   const mounted = await window.AmasShell.mount({ space: "admin", title: "课程录音", allow: ["registrar", "academic_admin", "super_admin"], requireAal2: true });
   if (!mounted) return;
-  const { main } = mounted, BUCKET = "class-recordings", LIMIT = 50 * 1024 * 1024;
+  const { main } = mounted, BUCKET = "class-recordings", R2_LIMIT = 300 * 1024 * 1024; let LIMIT = 50 * 1024 * 1024;
   const PARTS = ["", "第1部分", "第2部分", "第3部分", "第4部分", "完整授课"];
   main.innerHTML = '<h1>课程录音</h1><p class="lead">上传后，对应班级的学员登录账号就能回听；没有学员账号的人听不到。</p>' +
     '<form class="card" id="f" novalidate><h2 id="ft" style="margin:0 0 12px">上传录音</h2>' +
@@ -87,6 +87,18 @@ progress{width:100%;height:12px;margin-top:10px}
     $("fileWrap").hidden = false; $("cancel").hidden = true; $("ft").textContent = "上传录音"; $("save").textContent = "上传"; }
   $("cancel").addEventListener("click", () => { reset(); $("msg").className = "msg"; });
 
+  /* 文件放哪里由数据库决定：recording_url 给出限时地址 = Cloudflare R2；返回空 = 原来的 Supabase 存储。 */
+  async function signed(path, op) { const u = await Api.rpc("recording_url", { p_path: path, p_op: op }); if (u.error) throw new Error("recording_url"); return u.data || null; }
+  const put = (url, blob) => new Promise((ok) => { const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("Content-Type", blob.type);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) $("bar").value = e.loaded / e.total; };
+    x.onload = () => ok(x.status >= 200 && x.status < 300); x.onerror = x.onabort = () => ok(false); x.send(blob); });
+  async function removeFile(path) {
+    try { const u = await signed(path, "DELETE"); return u ? (await fetch(u, { method: "DELETE" })).ok : !(await A.client.storage.from(BUCKET).remove([path])).error; } catch (e) { return false; }
+  }
+  async function listenUrl(path) {
+    try { return (await signed(path, "GET")) || (await A.client.storage.from(BUCKET).createSignedUrl(path, 4 * 3600)).data?.signedUrl || null; } catch (e) { return null; }
+  }
+
   const EXT = { m4a: "audio/mp4", mp3: "audio/mpeg", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg" };
   const seconds = (blob) => new Promise((ok) => { const a = new Audio(), u = URL.createObjectURL(blob), end = (v) => { URL.revokeObjectURL(u); ok(v); };
     a.onloadedmetadata = () => end(Number.isFinite(a.duration) ? Math.round(a.duration) : null); a.onerror = () => end(null); a.src = u; });
@@ -107,7 +119,7 @@ progress{width:100%;height:12px;margin-top:10px}
       else if (conv.isValid) { conv.onProgress = (p) => { $("bar").value = p; }; await conv.execute(); out = { blob: new Blob([target.buffer], { type: "audio/mp4" }), ext: "m4a" }; }
     } catch (e) { console.warn("[recordings] 压缩失败", e); }
     if (why) return { error: why };
-    if (out && (!original || out.blob.size < original.blob.size)) return out.blob.size <= LIMIT ? out : { error: "录音太长，压缩后仍超过 50MB。请分成两段上传。" };
+    if (out && (!original || out.blob.size < original.blob.size)) return out.blob.size <= LIMIT ? out : { error: "录音太长，压缩后仍超过 " + mb(LIMIT) + "。请分成两段上传。" };
     return original || { error: "这个文件没能处理。请用电脑上的 Chrome 浏览器，或换成 m4a / mp3 文件再试。" };
   }
 
@@ -128,13 +140,15 @@ progress{width:100%;height:12px;margin-top:10px}
         reset(); say("已保存。");
       } else {
         $("bar").hidden = false; $("bar").value = 0; say("正在压缩录音，请不要关闭页面…");
+        LIMIT = await signed(crypto.randomUUID() + ".m4a", "PUT") ? R2_LIMIT : 50 * 1024 * 1024;
         const a = await shrink(file); if (a.error) return say(a.error, true);
         row.seconds = await seconds(a.blob); row.bytes = a.blob.size; row.path = crypto.randomUUID() + "." + a.ext;
         $("bar").removeAttribute("value"); say("正在上传（" + mb(a.blob.size) + "），请不要关闭页面…");
-        const st = A.client.storage.from(BUCKET), up = await st.upload(row.path, a.blob, { contentType: a.blob.type });
+        const url = await signed(row.path, "PUT"); row.store = url ? "r2" : "supabase";
+        const up = url ? { error: (await put(url, a.blob)) ? null : {} } : await A.client.storage.from(BUCKET).upload(row.path, a.blob, { contentType: a.blob.type });
         if (up.error) return say(/exceeded|too large|quota/i.test(up.error.message || "") ? "存储空间不够或文件太大，没有上传成功。" : "没有上传成功，请检查网络后重试。", true);
         const r = await tb.insert(row).select("id");
-        if (r.error) { await st.remove([row.path]); return say("没有保存成功，请重试。", true); }
+        if (r.error) { await removeFile(row.path); return say("没有保存成功，请重试。", true); }
         reset(); say("上传成功，学员现在可以听了。");
       }
       await load();
@@ -144,11 +158,11 @@ progress{width:100%;height:12px;margin-top:10px}
 
   $("list").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-do]"); if (!b || busy) return;
-    const box = b.closest("[data-id]"), r = rows.find((x) => x.id === box.dataset.id), st = A.client.storage.from(BUCKET);
+    const box = b.closest("[data-id]"), r = rows.find((x) => x.id === box.dataset.id);
     if (b.dataset.do === "play") {
-      const s = await st.createSignedUrl(r.path, 4 * 3600);
-      if (s.error) return UI.toast("没能打开这段录音", "err");
-      box.querySelector("audio")?.remove(); const au = document.createElement("audio"); au.controls = true; au.src = s.data.signedUrl; box.appendChild(au); au.play().catch(() => {});
+      const url = await listenUrl(r.path);
+      if (!url) return UI.toast("没能打开这段录音", "err");
+      box.querySelector("audio")?.remove(); const au = document.createElement("audio"); au.controls = true; au.src = url; box.appendChild(au); au.play().catch(() => {});
     } else if (b.dataset.do === "edit") {
       $("who").value = r.all_students ? "*" : r.cohort || $("who").value; loadSessions(); reset(); editing = r.id;
       $("course").value = r.course; $("lesson").value = r.lesson_no || ""; $("part").value = r.lesson_part; $("day").value = r.held_on || ""; $("title").value = r.title;
@@ -157,7 +171,7 @@ progress{width:100%;height:12px;margin-top:10px}
       const u = await A.client.from("class_recordings").update({ published: !r.published }).eq("id", r.id).select("id");
       if (u.error || !u.data || !u.data.length) return UI.toast("没有保存成功", "err"); await load();
     } else if (await UI.confirmDialog({ title: "删除录音", text: "「" + name(r) + "」删除后不能恢复，学员也听不到了。", confirmLabel: "删除", danger: true })) {
-      const f = await st.remove([r.path]); if (f.error) return UI.toast("没有删除成功", "err");
+      if (!(await removeFile(r.path))) return UI.toast("没有删除成功", "err");
       const d = await A.client.from("class_recordings").delete().eq("id", r.id);
       if (d.error) return UI.toast("没有删除成功，请再试一次", "err");
       if (editing === r.id) reset(); await load();

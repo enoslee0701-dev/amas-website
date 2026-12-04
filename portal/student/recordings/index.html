@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>课程录音 | AMAS</title>
 <link rel="icon" href="../../../assets/img/favicon.png">
-<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040834">
+<link rel="stylesheet" href="../../../assets/css/portal.css?v=202612040905">
 <style>
 .rc-course{margin:0 0 16px}.rc-course h2{font-size:17px;margin:0 0 8px}
 .rc{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
@@ -23,11 +23,11 @@
 </head>
 <body>
 <script src="../../../assets/vendor/supabase-js@2.116.0/supabase.min.js"></script>
-<script src="../../../assets/js/supabase-config.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/auth.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/api.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/ui.js?v=202612040834"></script>
-<script src="../../../assets/js/portal/shell.js?v=202612040834"></script>
+<script src="../../../assets/js/supabase-config.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/auth.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/api.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/ui.js?v=202612040905"></script>
+<script src="../../../assets/js/portal/shell.js?v=202612040905"></script>
 <script>
 /* 课程录音复习：录音在私有存储里，每次播放取一个限时地址；没有公开链接。
    能听哪些由数据库按学籍与班级决定（my_recordings / 存储策略），这里只负责显示。 */
@@ -80,13 +80,17 @@
     document.getElementById("now").textContent = "《" + r.course + "》" + name(r);
     document.getElementById("next").hidden = order.indexOf(r) === order.length - 1;
     msg.textContent = "正在打开…";
-    let res; try { res = await A.client.storage.from("class-recordings").createSignedUrl(r.path, 4 * 3600); } catch (e) { res = { error: e }; }
+    let url = null;
+    try {
+      const u = await Api.rpc("recording_url", { p_path: r.path });
+      if (!u.error) url = u.data || (await A.client.storage.from("class-recordings").createSignedUrl(r.path, 4 * 3600)).data?.signedUrl;   // 空 = 旧存储里的文件
+    } catch (e) {}
     if (g !== gen) return;
-    if (!res || res.error || !res.data || !res.data.signedUrl) { msg.textContent = "没能打开这段录音，请再点一次。"; return; }
+    if (!url) { msg.textContent = "没能打开这段录音，请再点一次。"; return; }
     cur = r;
     const p = pos[r.id], t = at != null ? at : (p && !p.done ? p.t : 0);
     au.onloadedmetadata = () => { if (t > 5) au.currentTime = t; au.playbackRate = Number(document.getElementById("rate").value); };
-    au.src = res.data.signedUrl; msg.textContent = t > 5 ? "从上次的 " + clock(t) + " 继续" : "";
+    au.src = url; msg.textContent = t > 5 ? "从上次的 " + clock(t) + " 继续" : "";
     au.play().catch(() => {});   // 浏览器不让自动播放时，学员自己点播放键
   }
   function keep() {

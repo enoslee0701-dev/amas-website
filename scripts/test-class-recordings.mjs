@@ -65,6 +65,16 @@ try{
  await h.click('[data-do="del"]');await sleep(100);await h.click('.portal-modal [data-ok]');await sleep(200);
  h.ok('A10 delete removes file and record',(await store('remove')).some(x=>x.paths[0]==='x.m4a')&&await h.ev(`(window.__upd||[]).some(x=>x.table==='class_recordings'&&x.del)`));
  for(const width of [320,390,1280]){await h.send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<600});h.ok('A11 '+width+'px fits',await h.ev(`document.documentElement.scrollWidth<=innerWidth`));}
+ // Cloudflare R2：数据库给出限时地址时，直接传到那里
+ const r2=adm('registrar');r2.rpc.recording_url={data:'/r2-test/file.m4a'};
+ await h.open('portal/admin/recordings/',r2);
+ await h.ev(`window.__put=[];XMLHttpRequest.prototype.open=function(m,u){this._m=m;this._u=u};XMLHttpRequest.prototype.setRequestHeader=function(){};XMLHttpRequest.prototype.send=function(b){window.__put.push({m:this._m,u:this._u,size:b.size});Object.defineProperty(this,'status',{value:window.__putStatus||200});this.onload();};true`);
+ await h.setVal('#course','确信生活');await pick(WAV(20),'a.wav');await h.click('#save');await until(`document.querySelector('#msg').textContent.includes('上传成功')`);
+ h.ok('R1 goes to R2 and is recorded as such',await h.ev(`window.__put.length===1&&window.__put[0].m==='PUT'&&(window.__upd||[]).find(x=>x.insert)?.insert.store==='r2'`)&&!(await store('upload')).length);
+ await h.ev(`window.__putStatus=403;true`);await h.setVal('#course','确信生活');await pick(WAV(5),'a.wav');await h.click('#save');await until(`document.querySelector('#msg').textContent.includes('没有上传成功')`);
+ h.ok('R2 failed upload is not saved',await h.ev(`document.querySelector('#msg').classList.contains('err')&&(window.__upd||[]).filter(x=>x.insert).length===1`));
+ const rs=stu(['student']);rs.rpc.recording_url={data:'/r2-test/file.m4a'};await h.open('portal/student/recordings/',rs);await h.click('.rc');await sleep(200);
+ h.ok('R3 student plays from the timed R2 address',await h.ev(`document.querySelector('#au').getAttribute('src')==='/r2-test/file.m4a'`)&&!(await store('sign')).length);
  await h.open('portal/admin/recordings/',adm('student'));h.ok('A12 student refused',await h.ev(`!document.querySelector('#f')`));
 }catch(e){h.fail(e.stack||String(e));}
 process.exitCode=await h.close('CLASS RECORDINGS');
